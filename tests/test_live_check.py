@@ -59,7 +59,11 @@ def commit(repo, files, links=()):
     return git(repo, 'rev-parse', 'HEAD')
 
 
-def page(datafiles, extra='', head=''):
+FIRST = {'intro': '<button id="go">Go</button>', 'none': '',
+         'title': '<div class="title" id="title"><div class="stack"><button class="primary" id="tPlay">START</button></div></div>'}
+
+
+def page(datafiles, extra='', head='', first='intro'):
     """A generated game page with the real game's startup contract (see STARTUP_MARKERS)."""
     return f'''<!doctype html><html><head><meta charset="utf-8"><link rel="icon" href="data:,">{head}
 <script src="{DEP}"></script></head>
@@ -75,14 +79,14 @@ def page(datafiles, extra='', head=''):
   if (!ok) {{ const n = document.createElement('div'); n.className = 'nogl'; n.textContent = 'Could not load the city data from the data/ folder'; st.appendChild(n) }}
   {extra}
   document.getElementById('loading').remove();
-  document.getElementById('modalRoot').innerHTML = '<button id="go">Go</button>';
+  document.getElementById('modalRoot').innerHTML = {json.dumps(FIRST[first])};
 }})();
 </script></body></html>'''.encode()
 
 
-def game_files(data=None, extra='', head=''):
+def game_files(data=None, extra='', head='', first='intro'):
     data = dict(GOOD if data is None else data)
-    return {'index.html': page(sorted(data), extra, head), **data}
+    return {'index.html': page(sorted(data), extra, head, first), **data}
 
 
 class Site:
@@ -1059,6 +1063,25 @@ def test_browser_pass(tmp_path, site_for):                                      
 
 
 @browser
+@pytest.mark.parametrize('first, want', [('intro', 0), ('title', 0), ('none', 1)])
+def test_browser_first_screen(tmp_path, site_for, first, want):
+    """The game opens on the intro (older builds, the live site) or on the title page with Start (current main)."""
+    repo, sha, site = site_for(game_files(first=first))
+    code, rep, out = bcheck(tmp_path, repo, sha, site)
+    assert code == want, out
+    if want:
+        assert 'first screen' in rep['browser']['reason'] and rep['browser']['category'] == 'game-defect', out
+    else:
+        assert rep['browser']['verdict'] == 'PASS', out
+
+
+@pytest.mark.parametrize('first, want', [('intro', 'PASS'), ('title', 'PASS'), ('none', 'FAIL')])
+def test_startup_first_screen_classification(first, want):
+    r = startup(first=first)
+    assert r['verdict'] == want, r['reason']
+
+
+@browser
 def test_navigation_is_intercepted(tmp_path, site_for):                                        # N1
     marker = f'marker-{uuid.uuid4().hex[:8]}'
     repo, sha, site = site_for(game_files(extra=f"document.title = '{marker}';"))
@@ -1137,10 +1160,10 @@ def test_outage_does_not_hide_a_content_mismatch(tmp_path, site_for):           
     assert rep['categories'] == ['content-mismatch', 'external-outage-associated-game-error']
 
 
-def startup(external=(), errors=(), nogl=(), match=True):
+def startup(external=(), errors=(), nogl=(), match=True, first='intro'):
     base = 'https://site.example/x/'
     res = {'verdict': None, 'reason': '', 'category': None,           # as browser_check() starts it
-           'signals': {'loading_gone': True, 'canvas': True, 'nogl': list(nogl), 'intro': True}, 'webgl_probe': True,
+           'signals': {'loading_gone': True, 'canvas': True, 'nogl': list(nogl), 'intro': first == 'intro', 'title': first == 'title'}, 'webgl_probe': True,
            'interception_failures': [], 'external': list(external),
            'page_errors': [{'message': m, 'stack': f'Error: {m}\n    at {base}index.html?lc=1:9:9'} for m in errors],
            'observations': [{'target': 'index.html', 'resource_type': 'document', 'value': 'MATCH' if match else 'DIFF'}]}

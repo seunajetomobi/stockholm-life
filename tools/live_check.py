@@ -69,7 +69,7 @@ ESSENTIAL = ['b', 'r', 'm']
 OPTIONAL = ['x', 't', 'o', 'e', 'people', 'vehicles', 'trees']
 
 # What the browser check reads in index.html; tests/test_live_check.py checks that the game still has these.
-STARTUP_MARKERS = ['id="stage"', 'id="loading"', 'id="modalRoot"', 'id="go"', "className='nogl'",
+STARTUP_MARKERS = ['id="stage"', 'id="loading"', 'id="modalRoot"', 'id="go"', 'id="title"', 'id="tPlay"', "className='nogl'",
                    'Could not load the city data', 'could not start 3D graphics']
 
 # Test-only settings, honoured only in loopback-strict mode (an http:// site URL)
@@ -918,7 +918,8 @@ def browser_check(policy, expected, base, index_bytes, opts, t0):
                         loading_gone: !document.getElementById('loading'),
                         canvas: !!document.querySelector('#stage canvas'),
                         nogl: [...document.querySelectorAll('.nogl')].map(e => e.textContent.slice(0, 160)),
-                        intro: !!document.querySelector('#modalRoot #go') })"""))
+                        intro: !!document.querySelector('#modalRoot #go'),
+                        title: !!document.querySelector('#title:not([hidden]) #tPlay') })"""))
                 except PWError as e:
                     res['signals']['evaluate_error'] = str(e).splitlines()[0][:300]
                 if opts.get('screenshot'):
@@ -950,7 +951,7 @@ def decide_startup(res, base, required, timed_out):
     nogl = sig.get('nogl') or []
     webgl_msg = [t for t in nogl if '3D graphics' in t]
     data_msg = [t for t in nogl if '3D graphics' not in t]
-    ok_signals = sig.get('loading_gone') and sig.get('canvas') and not nogl and sig.get('intro')
+    ok_signals = sig.get('loading_gone') and sig.get('canvas') and not nogl and (sig.get('intro') or sig.get('title'))
     problems = []
     if game_errors:
         problems.append(f'uncaught error: {game_errors[0]["message"]}')
@@ -959,7 +960,9 @@ def decide_startup(res, base, required, timed_out):
     if webgl_msg:
         problems.append(f'the game reports no WebGL: {webgl_msg[0]}')
     if not ok_signals and not timed_out:
-        missing = [k for k in ('loading_gone', 'canvas', 'intro') if not sig.get(k)]
+        missing = [k for k in ('loading_gone', 'canvas') if not sig.get(k)]
+        if not (sig.get('intro') or sig.get('title')):
+            missing.append('first screen (the intro or the title page with Start)')
         if missing:
             problems.append('startup signals missing: ' + ', '.join(missing))
     if res['interception_failures']:
@@ -990,7 +993,7 @@ def decide_startup(res, base, required, timed_out):
         bad = [o['target'] for o in obs if o['value'] != MATCH]
         res.update(verdict=INCONCLUSIVE, reason=f'the game started, but these files differed for the browser: {", ".join(bad)}')
     else:
-        res.update(verdict=PASS, reason='city loaded, WebGL canvas, character creation shown, served files matched')
+        res.update(verdict=PASS, reason='city loaded, WebGL canvas, first screen shown (intro or title page), served files matched')
 
 
 # ---------------------------------------------------------------- deployment identity (evidence only)

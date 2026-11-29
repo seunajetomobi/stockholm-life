@@ -17,6 +17,19 @@ Updated 2026-11-20.
 
 Owner, 2026-11-29: start building the gameplay; the design [FIRST_WEEK.md](../docs/FIRST_WEEK.md) is approved as recommended, ahead of M1 to M3. Slices P0 to P7 (design §8): **P0** the working day (`feat/workday`) in progress; **P1** the mission step machine (`feat/m4-missions`) in progress; P2 to P7 planned. Componentisation is paused by the owner.
 
+## Componentisation (approved 2026-11-27)
+
+The plan, the target and the decisions D1 to D9 are in [`docs/COMPONENTS_PLAN.md`](../docs/COMPONENTS_PLAN.md). Move-only pull requests, bundled per area (about 30). One region is in move at a time; the lead records it here. **Paused by the owner on 2026-11-27**; unfinished work is kept on local branches.
+
+| Slice | What | Status |
+| --- | --- | --- |
+| G1 | Guard rails: `tools/modcheck.js` (scope, move, strict), `tests/sources.py` | Paused by the owner |
+| G3 | Fold the `log`, `spendTime`, `addBill` and `sleep` wrappers | Paused by the owner |
+| B1 | Fix the three `pickR` calls outside `buildWorld` (a bug fix), branch `fix/pickr-scope` | Paused by the owner |
+| D | Data tables: `BG` and `NODOCS` first | Planned |
+| L | Live fetchers: SL and weather first | Planned |
+| G2, G4, G5, U1, S1, S2, R, UI, W0 to W10, E1, E2 | As in the sequence table of the plan | Planned |
+
 ## Up next
 
 In order. Apart from the part of `m0-devices` noted below, none of these has started. `m1-save` depends on M0 being closed; `m1a-save-safety` went ahead before that as an approved exception.

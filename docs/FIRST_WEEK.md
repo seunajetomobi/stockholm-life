@@ -16,6 +16,11 @@ Status: **approved by the owner on 2026-11-29** ("approve the first week as reco
 | 8 | Who plays the guided week | New newcomer lives only, skippable, behind a flag until the whole week passes |
 | 9 | Bank account with a passport, no ID card | Yes for week 1, labelled as a simplification; fix the outdated ID-card text separately |
 
+**Further decisions (owner, 2026-11-29, "yes to all"):**
+- **Rent:** the Vasastan sublet costs 6,500 kr a month, furnished, bills included. This is a game value, not a published average: no official room average was found. It assumes the lodger has about half of a rented flat; do not promise a rent refund in game text.
+- **Identity check:** Skatteverket's service centre at Odenplan, Odengatan 54, booking required (statenssc.se, read 2026-11-29; normal Friday hours not confirmed).
+- **Upgrade brief of 2026-11-29**, to be built in this order: (1) needs that affect play, one name for hunger, a daily intention; (2) phone folders and gradual unlocking; (3) next steps that respect office hours; (4) arrival choice (friend's sofa or hotel for the first nights, then the sublet) and airport transfers; (5) station discovery; (6) Blocket listings, viewings and scams; (7) transit events, pant, bike deliveries, laundry; (8) night and winter lighting. Constraints: the normal game clock (real time stays off by default until R3); classic `src/` scripts now, ES modules at the end (D1); the current save is extended with defaults, with no format change; tests use pytest and never port 8000. Every new price, fine and opening hour needs a checked source.
+
 **Facts:** the sources in §7 are the design agent's; several were read only as search excerpts. Open each page and confirm it before it ships in the game.
 
 ## 0. Findings that shape the design

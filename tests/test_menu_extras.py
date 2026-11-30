@@ -25,7 +25,7 @@ def test_options_is_a_menu_list_and_accessibility_works(browser, server):
     try:
         page.click('#tOpt')
         ids = page.evaluate("() => [...document.querySelectorAll('#titleCard .menulist button')].map(b => b.id)")
-        assert ids == ['oAcc', 'oSet', 'oSaves', 'oAcct', 'oPriv', 'oHelp', 'oNew', 'oAbout', 'oInst'], ids
+        assert ids == ['oAcc', 'oSet', 'oSaves', 'oPriv', 'oHelp', 'oNew', 'oAbout', 'oInst'], ids   # no Sign in (owner, 2026-11-30)
         page.click('#oAcc')
         assert 'Text size' in card(page) and 'High contrast' in card(page) and 'Reduce motion' in card(page)
         # text size: the slider scales menus and dialogs, and is remembered
@@ -226,7 +226,7 @@ def test_installable_manifest_icons_and_loading_tips():
 
 
 def test_store_badges_are_the_official_ones_side_by_side_and_not_links_yet(browser, server):
-    ctx, page, err = _open(browser, width=390, height=800, mobile=True)
+    ctx, page, err = _open(browser, width=390, height=800, mobile=True, soon=True)   # hidden unless SHOW_SOON (owner, 2026-11-30)
     try:
         r = page.evaluate("""() => { const s = [...document.querySelectorAll('#titleCard .store')], imgs = s.map(e => e.querySelector('img')), b = document.querySelector('#titleCard .btns').getBoundingClientRect();
           const rc = s.map(e => e.getBoundingClientRect());

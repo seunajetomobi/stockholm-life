@@ -4,7 +4,22 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'tests' / 'output'           # screenshots; ignored by git
-PORT = int(os.environ.get('SL_PORT', '8000'))  # the flights relay's CORS only allows port 8000
+
+
+def server_port(env=os.environ):
+    """The local test server's port. On a developer machine SL_PORT must be set, and not to 8000: that port is the owner's own
+    ./start.sh server, and a run that fell back to it once started a server there (owner, 2026-11-26: "make SL_PORT
+    required"). GitHub Actions runners are fresh, so there it stays 8000 by default (the flights relay's CORS allows 8000)."""
+    v, ci = env.get('SL_PORT'), env.get('GITHUB_ACTIONS') == 'true'
+    if v is None and ci:
+        return 8000
+    if v is None or not v.strip().isdigit() or (int(v) == 8000 and not ci):
+        raise SystemExit(f'tests: set SL_PORT to a free port other than 8000, for example SL_PORT=8126 python3 -m pytest tests '
+                         f'(got {v!r}; port 8000 is kept for ./start.sh; in GitHub Actions it defaults to 8000)')
+    return int(v)
+
+
+PORT = server_port()
 BASE = f'http://127.0.0.1:{PORT}'
 CHROME_ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
 SAVE_KEY = 'stockholm-life-v4'
@@ -34,13 +49,16 @@ SAVE_HOOK = ("window.__TS={get S(){return S},get busy(){return busy},set busy(v)
                                                        'openSaveFile', 'openSlotBackups', 'slotInfo', 'slotBackups', 'slotSwitch', 'slotRename', 'slotDelete', 'slotRestart', 'slotRestore', 'exportSlot', 'sleep'))
              + "};")
 
+# Dialogs and the drawer, for tests/test_close_outside.py (missing names read as null, as in SAVE_HOOK)
+UI_HOOK = 'window.__TU={' + ','.join(f"{n}:typeof {n}==='undefined'?null:{n}" for n in ('modal', 'closeModal', 'setTab', 'openCalls', 'quitGame')) + '};'
+
 
 def hooked_html():
     # SL_INDEX_HTML=<file> runs the hooked tests on another version (e.g. `git show <rev>:index.html > old.html`)
     html = Path(os.environ.get('SL_INDEX_HTML') or ROOT / 'index.html').read_text(encoding='utf-8')
     n = html.count('return API;')
     assert n == 1, f'test hook: expected one "return API;" in index.html, found {n}'
-    hook = 'window.__T={' + ','.join(HOOK_NAMES + [f'get {k}(){{return {k}}}' for k in HOOK_LIVE]) + '};' + SAVE_HOOK + 'return API;'
+    hook = 'window.__T={' + ','.join(HOOK_NAMES + [f'get {k}(){{return {k}}}' for k in HOOK_LIVE]) + '};' + SAVE_HOOK + UI_HOOK + 'return API;'
     return html.replace('return API;', hook)
 
 

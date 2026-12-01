@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Stockholmsliv",
   "short_name": "Stockholmsliv",
-  "description": "Live a life in Stockholm. Real map, real time, real weather.",
+  "description": "Live a life in Stockholm. Real map, real weather.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

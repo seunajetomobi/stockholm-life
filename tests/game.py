@@ -62,6 +62,15 @@ def hooked_html():
     return html.replace('return API;', hook)
 
 
+def show_soon(ctx, html=None):
+    """Serve the hooked page with SHOW_SOON switched on (index.html), to test the hidden store badges and account screens."""
+    body = html or hooked_html()
+    off = 'const SHOW_SOON=false;'
+    assert body.count(off) == 1, f'expected one "{off}" in index.html, found {body.count(off)}'
+    body = body.replace(off, 'const SHOW_SOON=true;')
+    ctx.route('**/index.html', lambda route: route.fulfill(status=200, content_type='text/html; charset=utf-8', body=body))
+
+
 # ---------- pages ----------
 class Errors:
     """What a page reported: uncaught errors fail tests; console errors and failed requests are kept for the report."""
@@ -84,22 +93,26 @@ class Errors:
 
 def new_context(browser, realtime=False, title=False, **opts):
     """A browser context with the game's start-up preferences set before any page script runs.
-    The game runs on real Stockholm time and opens on the title page by default. The existing tests were written against
+    The game opens on the title page and runs on the game clock by default (real time needs the developer flag: owner, 2026-11-26). The existing tests were written against
     the game clock and the intro, so they keep that path unless a test asks for real time (realtime=True) or the title
     page (title=True). Every test makes its contexts here; tests/test_harness.py checks that none calls browser.new_context."""
     ctx = browser.new_context(**opts)
-    ctx.add_init_script("try{localStorage.setItem('stockholmsliv-realtime','%s');localStorage.setItem('stockholmsliv-title','%s')}catch(e){}" % ('1' if realtime else '0', '1' if title else '0'))
+    # realtime=True also sets the developer flag stockholmsliv-dev, without which the game ignores it; realtime=None sets neither (the game's own default)
+    rt = '' if realtime is None else "localStorage.setItem('stockholmsliv-realtime','%s');" % ('1' if realtime else '0') + ("localStorage.setItem('stockholmsliv-dev','1');" if realtime else '')
+    ctx.add_init_script("try{%slocalStorage.setItem('stockholmsliv-title','%s')}catch(e){}" % (rt, '1' if title else '0'))
     return ctx
 
 
-def new_page(browser, width=1366, height=768, mobile=False, hook=False, init_script=None, realtime=False, title=False):
+def new_page(browser, width=1366, height=768, mobile=False, hook=False, init_script=None, realtime=False, title=False, soon=False):
     opts = {'viewport': {'width': width, 'height': height}}
     if mobile:
         opts.update(is_mobile=True, has_touch=True, device_scale_factor=2)
     ctx = new_context(browser, realtime=realtime, title=title, **opts)
     if init_script:
         ctx.add_init_script(init_script)
-    if hook:
+    if soon:
+        show_soon(ctx)
+    elif hook:
         body = hooked_html()
         ctx.route('**/index.html', lambda route: route.fulfill(status=200, content_type='text/html; charset=utf-8', body=body))
     page = ctx.new_page()

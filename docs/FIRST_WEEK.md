@@ -25,7 +25,7 @@ Status: **approved by the owner on 2026-11-29** ("approve the first week as reco
 
 ## 0. Findings that shape the design
 1. **The newcomer cannot legally take the café job as written.** `BG.newcomer` holds a work permit. A new work permit needs at least 34,470 kr a month [F1]; the café minimum is 26,580 [F5]; changing employer within two years needs a new application [F2]. Recommended: a partner (family) permit, which gives the right to work [F3].
-2. **Real time is the default and R3 timed activities are not in a0cb0ea.** `spendTime()` advances no time, a workday shift would finish instantly at full pay, and every "wait a day" is a real day.
+2. **Update, 2026-12-01:** real time is now off by default (decision 2), so this finding applies only with real time on. When the document was written: **real time was the default and R3 timed activities were not in a0cb0ea.** With real time on, `spendTime()` advances no time, a workday shift would finish instantly at full pay, and every "wait a day" is a real day.
 3. Daily bookkeeping (letters, bills, payday) runs inside `sleep()`; the real-time interval only renders. A player who never sleeps may get no letters (from reading code; not tested).
 4. Skatteverket ID cards move to the Police from 1 December; the Police fee is 500 kr; Skatteverket stops on 29 January 2027 [F8, F9]. The game says Skatteverket, 400 kr. File separately; the week leaves ID cards out.
 
@@ -184,8 +184,8 @@ For F15, a search excerpt of https://www.skolverket.se/regler-och-ansvar/ansvar-
 Test hook: add `missionTick, emit, post, cafeBlock, enterInterior` to `SAVE_HOOK`; time skips use `?fakeclock=` with the dev flag.
 
 **Conflicts.**
-- *R2/R3:* real time is live; R3 is the timed-activity engine. Do not add new `S.hour` writes; new actions go through `spendTime`. Moving paperwork to a day-change handler touches the same code: do it once, with the R2 owner, before P3.
-- *Real-time default:* chapters never require a weekday; tests cover a Saturday start and a start at 03:00.
+- *R2/R3:* real time is off by default and runs only with the developer flag (2026-12-01); R3 is the timed-activity engine. Do not add new `S.hour` writes; new actions go through `spendTime`. Moving paperwork to a day-change handler touches the same code: do it once, with the R2 owner, before P3.
+- *Start day:* chapters never require a weekday; tests cover a Saturday start and a start at 03:00.
 - *feat/ui-v2:* touches `PHONE_APPS`, icons, places bar, CSS and `render`; land it before P3.
 - *Componentisation:* G3 folds the `spendTime`/`addBill`/`sleep` wrappers (before P2); D slices move `BG` and tables, whose hashes get pinned (coordinate vasaRoom, cafeVasa); U1 moves CSS. New code goes straight into new `src/` files, with thin edits in index.html; record each region in QUEUE.md.
 - *Roadmap:* M4 depends on M1–M3, which are incomplete; the owner should accept the overlap explicitly. M5 NPC schedules are out of scope: coworker and neighbour are timed slots.

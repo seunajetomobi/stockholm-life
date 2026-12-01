@@ -62,6 +62,15 @@ def hooked_html():
     return html.replace('return API;', hook)
 
 
+def show_soon(ctx, html=None):
+    """Serve the hooked page with SHOW_SOON switched on (index.html), to test the hidden store badges and account screens."""
+    body = html or hooked_html()
+    off = 'const SHOW_SOON=false;'
+    assert body.count(off) == 1, f'expected one "{off}" in index.html, found {body.count(off)}'
+    body = body.replace(off, 'const SHOW_SOON=true;')
+    ctx.route('**/index.html', lambda route: route.fulfill(status=200, content_type='text/html; charset=utf-8', body=body))
+
+
 # ---------- pages ----------
 class Errors:
     """What a page reported: uncaught errors fail tests; console errors and failed requests are kept for the report."""
@@ -94,14 +103,16 @@ def new_context(browser, realtime=False, title=False, **opts):
     return ctx
 
 
-def new_page(browser, width=1366, height=768, mobile=False, hook=False, init_script=None, realtime=False, title=False):
+def new_page(browser, width=1366, height=768, mobile=False, hook=False, init_script=None, realtime=False, title=False, soon=False):
     opts = {'viewport': {'width': width, 'height': height}}
     if mobile:
         opts.update(is_mobile=True, has_touch=True, device_scale_factor=2)
     ctx = new_context(browser, realtime=realtime, title=title, **opts)
     if init_script:
         ctx.add_init_script(init_script)
-    if hook:
+    if soon:
+        show_soon(ctx)
+    elif hook:
         body = hooked_html()
         ctx.route('**/index.html', lambda route: route.fulfill(status=200, content_type='text/html; charset=utf-8', body=body))
     page = ctx.new_page()

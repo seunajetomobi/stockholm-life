@@ -444,6 +444,7 @@ label.f select,input[type=text]{font:inherit;color:var(--fg);background:var(--su
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* v17: hover info, notifications, phone apps, to-do, origins */
 .hovertip{position:fixed;left:0;top:0;z-index:40;pointer-events:none;background:var(--glass);color:#fff;border-radius:10px;padding:8px 11px;display:grid;gap:2px;max-width:260px;font-size:12px;line-height:1.3;box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:blur(6px)}
+.hovertip[hidden]{display:none}/* display:grid above would override the hidden attribute and show an empty oval */
 .hovertip b{font:700 14px var(--display);letter-spacing:.02em}.hovertip span{color:#cfd8df}.hovertip i{font-style:normal;color:var(--amber);font-size:11px;margin-top:2px}
 .notifs{position:fixed;top:calc(84px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:35;display:grid;gap:8px;width:min(340px,calc(100% - 24px))}
 .notif{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;text-align:left;border:0;border-radius:14px;padding:10px 12px;background:var(--surface);color:var(--fg);box-shadow:0 10px 30px rgba(0,0,0,.28);animation:nIn .28s ease-out;transition:opacity .4s,transform .4s}
@@ -599,7 +600,7 @@ h2.hero{font-size:34px;background:linear-gradient(90deg,var(--sweblue),#3a86ff 4
 .walkfade{position:fixed;inset:0;z-index:40;background:#0b1118;opacity:0;pointer-events:none;transition:opacity .35s}.walkfade.on{opacity:.92}
 .credit{position:absolute;left:var(--gut);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:3;font-size:11px;color:#fff;opacity:.85;text-shadow:0 1px 3px #000;background:rgba(10,18,25,.45);padding:4px 9px;border-radius:8px;white-space:nowrap}
 .credit a{color:#ffd27a;text-decoration:none}.credit a:hover{text-decoration:underline}
-@media (max-width:1100px){.credit{left:50%;transform:translateX(-50%);bottom:calc(1px + env(safe-area-inset-bottom,0px));font-size:9.5px;padding:1px 7px;background:none}}
+@media (max-width:1100px){.credit{left:50%;transform:translateX(-50%);bottom:calc(1px + env(safe-area-inset-bottom,0px));font-size:9.5px;line-height:10px;padding:0 7px;background:none}}/* 10 px tall so it fits in the 12 px gap under the dock (it overlapped by 5 px) */
 .deptabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}.deptabs button{border:1px solid var(--line);background:var(--surface2);border-radius:14px;padding:4px 10px;font:600 12px inherit;color:var(--fg);cursor:pointer}.deptabs button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .deps{display:grid;gap:4px}.dep{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:6px 8px;background:var(--board);color:var(--board-ink);border-radius:8px}.dep .ln{min-width:30px;text-align:center;padding:3px 6px;border-radius:6px;color:#fff;font:700 13px "IBM Plex Mono",monospace}
 .dep.fl{border:0;width:100%;text-align:left;cursor:pointer;font:inherit}.dep .dst{font-size:13.5px;line-height:1.25}.dep .dst small{display:block;color:#9fb0bd;font-size:11px}.dep .tm{font:600 14px "IBM Plex Mono",monospace;color:var(--amber);text-align:right}.dep .tm small{display:block}.dep .late{color:#ff8a80;font-size:11px}.dep.can .dst,.dep.can .tm{text-decoration:line-through;opacity:.6}
@@ -6074,27 +6075,32 @@ const TIPS={en:['Shops and offices keep real Stockholm opening hours.','Tap a st
 const seenIntro=()=>{try{return localStorage.getItem(SEENKEY)==='1'}catch(e){return false}};
 const markIntro=()=>{try{localStorage.setItem(SEENKEY,'1')}catch(e){}};
 const TITLE={cur:null,timer:0,screen:''};
+// Owner, 2026-11-30: "hide the Comming soon". false hides what does not work yet: the badges of unpublished apps and every
+// way to the account screen (Sign in top right and in Options, the cloud line under saved games; none of its buttons signs
+// anyone in). true shows them again, when real apps and accounts exist. Nothing stored is read or changed by this.
+const SHOW_SOON=false;
 function titleModal(open){const t=$('title');t.hidden=true;open();const mo=$('modalRoot');const w=setInterval(()=>{if(!mo.innerHTML){clearInterval(w);t.hidden=false}},400)}
 function titleChrome(){const l=$('tLang');l.innerHTML=`<button data-l="sv" aria-pressed="${LANG==='sv'}" aria-label="Svenska">${FLAG_SV} SV</button><i></i><button data-l="en" aria-pressed="${LANG==='en'}" aria-label="English">${FLAG_EN} EN</button>`;
   l.querySelectorAll('button').forEach(b=>b.onclick=()=>{LANG=b.dataset.l;try{localStorage.setItem(LANGKEY,LANG)}catch(e){}if(TITLE.cur)TITLE.cur()});
-  const ac=$('tAcct');ac.innerHTML=`<button type="button" id="tAcctBtn" aria-label="${tt('acSignIn')}"><svg viewBox="0 0 22 22" width="18" height="18" aria-hidden="true"><circle cx="11" cy="7.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.8 19c.9-3.7 3.7-5.4 7.2-5.4s6.3 1.7 7.2 5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="alabel">${tt('acSignIn')}</span></button>`;
-  ac.querySelector('button').onclick=()=>{if(TITLE.screen==='account')return;const prev=TITLE.cur;titleGo(()=>accountScreen('login',()=>titleGo(prev)))};
+  const ac=$('tAcct');ac.hidden=!SHOW_SOON;ac.innerHTML=!SHOW_SOON?'':`<button type="button" id="tAcctBtn" aria-label="${tt('acSignIn')}"><svg viewBox="0 0 22 22" width="18" height="18" aria-hidden="true"><circle cx="11" cy="7.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.8 19c.9-3.7 3.7-5.4 7.2-5.4s6.3 1.7 7.2 5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="alabel">${tt('acSignIn')}</span></button>`;
+  const ab=ac.querySelector('button');if(ab)ab.onclick=()=>{if(TITLE.screen==='account')return;const prev=TITLE.cur;titleGo(()=>accountScreen('login',()=>titleGo(prev)))};
   $('tOsm').innerHTML=`${tt('map1')} <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>${tt('map2')}`}
 function titleGo(fn){TITLE.cur=fn;TITLE.screen='';fn()}
 function titleHide(){const t=$('title');if(!t)return;t.classList.add('out');setTimeout(()=>{if(t.classList.contains('out')){t.hidden=true;t.classList.remove('out');$('titleCard').innerHTML='';document.body.classList.remove('titleopen');heldResume()}},450)}
 function titleShow(html,bind,bare){const t=$('title'),c=$('titleCard');c.innerHTML=`<div class="card${bare?'':' panel'}">${html}</div>`;t.hidden=false;t.classList.remove('out');document.body.classList.add('titleopen');titleChrome();bind&&bind(c);const f=c.querySelector('button.primary')||c.querySelector('button');f&&f.focus({preventScroll:true})}
 function showTitle(fresh){titleGo(()=>titleMain(fresh))}
-const STORE={ios:'',android:''};// put the App Store and Google Play addresses here when the apps are published; until then the badges say "coming soon" and are not links
-// The stores' own badges, unchanged (assets/stores/README.md). Until an app is live its badge is a plain image under "Coming soon"; with an address it is the link.
-const storeHtml=()=>{const L=LANG==='sv'?'sv':'en',B=[['ios','App Store','Download on the App Store','assets/stores/app-store-'+L+'.svg','st-ios'],['android','Google Play','Get it on Google Play','assets/stores/google-play-'+L+'.png','st-play']];
+const STORE={ios:'',android:''};// put the App Store and Google Play addresses here when the apps are published; until then a badge shows only with SHOW_SOON, under "coming soon" and not as a link
+// The stores' own badges, unchanged (assets/stores/README.md). With an address a badge is the link; without one it is hidden, or with SHOW_SOON a plain image under "Coming soon".
+const storeHtml=()=>{const L=LANG==='sv'?'sv':'en',B=[['ios','App Store','Download on the App Store','assets/stores/app-store-'+L+'.svg','st-ios'],['android','Google Play','Get it on Google Play','assets/stores/google-play-'+L+'.png','st-play']].filter(([k])=>STORE[k]||SHOW_SOON);
+  if(!B.length)return '';// no badge: no box either, so no gap under the buttons
   const img=(alt,src,cls)=>`<img class="${cls}" src="${src}" alt="${alt}" draggable="false">`;
-  return `<p class="stsoon">${STORE.ios||STORE.android?'':tt('stSoon')}</p><div class="storerow">${B.map(([k,n,alt,src,cls])=>STORE[k]?`<a class="store" href="${STORE[k]}" target="_blank" rel="noopener" aria-label="${alt}">${img(alt,src,cls)}</a>`:`<span class="store pending" role="group" aria-label="${n}: ${tt('stSoon')}">${img(alt,src,cls)}</span>`).join('')}</div>`};
+  return `<div class="stores"><p class="stsoon">${STORE.ios||STORE.android?'':tt('stSoon')}</p><div class="storerow">${B.map(([k,n,alt,src,cls])=>STORE[k]?`<a class="store" href="${STORE[k]}" target="_blank" rel="noopener" aria-label="${alt}">${img(alt,src,cls)}</a>`:`<span class="store pending" role="group" aria-label="${n}: ${tt('stSoon')}">${img(alt,src,cls)}</span>`).join('')}</div></div>`};
 function titleMain(fresh){
   const started=!!(S&&S.flags&&S.flags.started)&&!fresh;
   titleShow(`<h1>Stockholms<span>liv</span></h1>
     <div class="btns"><button class="primary" id="tPlay">${tt('start')}</button>
     <button id="tOpt">${tt('options')}</button><button id="tHow">${tt('how')}</button></div>
-    <div class="stores">${storeHtml()}</div>`,t=>{
+    ${storeHtml()}`,t=>{
     t.querySelector('#tPlay').onclick=()=>titleGo(()=>startChoice(fresh));
     t.querySelector('#tOpt').onclick=()=>titleGo(()=>optionsScreen(()=>titleGo(()=>titleMain(fresh))));
     t.querySelector('#tHow').onclick=()=>titleGo(()=>introSlides(()=>titleGo(()=>titleMain(fresh)),true));
@@ -6116,7 +6122,7 @@ function loadScreen(back){
   const label=r=>r.st==='life'?`${tt('dayN')} ${r.day} · ${kr(r.money)}`:r.st==='ended'?tt('ended'):r.st==='unreadable'?tt('unreadable'):tt('empty');
   titleShow(`<h2>${tt('loadTitle')}</h2>${any?'':`<p class="tag">${tt('noSaves')}</p>`}
     ${rows.map(r=>`<div class="setrow"><div><b>${tt('slot')} ${r.id}${r.st==='life'&&r.title?' · '+esc2(r.title):''}</b><small>${label(r)}${r.active&&r.st==='life'?' · '+tt('current'):''}</small></div>${r.st==='life'?(r.active?`<div class="seg"><button class="lcur" data-id="${r.id}">${tt('cont')}</button></div>`:`<div class="seg"><button class="lload" data-id="${r.id}">${tt('load')}</button></div>`):''}</div>`).join('')}
-    <small>${tt('acCloud')}</small><small id="lNote" role="status"></small><button id="lManage">${tt('manage')}</button><button class="primary" id="lBack">${tt('back')}</button>`,t=>{
+    ${SHOW_SOON?`<small>${tt('acCloud')}</small>`:''}<small id="lNote" role="status"></small><button id="lManage">${tt('manage')}</button><button class="primary" id="lBack">${tt('back')}</button>`,t=>{
     t.querySelectorAll('.lload').forEach(b=>b.onclick=()=>{const e=slotSwitch(+b.dataset.id);if(e)t.querySelector('#lNote').textContent=e});
     t.querySelectorAll('.lcur').forEach(b=>b.onclick=()=>titleHide());
     t.querySelector('#lManage').onclick=()=>titleModal(()=>openSaveFile(false));
@@ -6326,7 +6332,7 @@ function optionsScreen(back){
     <div class="setrow"><div><b>${tt('hints')}</b><small>${tt('hintsD')}</small></div>${togHtml('hints',tt('hints'))}</div>
     <div class="setrow"><div><b>${tt('tips')}</b><small>${tt('tipsD')}</small></div>${togHtml('tips',tt('tips'))}</div>
     <div class="setrow"><div><b>${tt('sound')}</b><small>${tt('soundD')}</small></div>${togHtml('sound',tt('sound'))}</div>
-    <nav class="menulist" aria-label="${tt('optTitle')}">${menuRow('oAcc',tt('accBtn'))}${menuRow('oSet',tt('settings'))}${menuRow('oSaves',tt('savedGames'))}${menuRow('oAcct',tt('acSignIn'))}${menuRow('oPriv',tt('pvBtn'))}${menuRow('oHelp',tt('hlBtn'))}${menuRow('oNew',tt('nwBtn'))}${menuRow('oAbout',tt('aboutBtn'))}${menuRow('oInst',tt('instBtn'))}</nav>
+    <nav class="menulist" aria-label="${tt('optTitle')}">${menuRow('oAcc',tt('accBtn'))}${menuRow('oSet',tt('settings'))}${menuRow('oSaves',tt('savedGames'))}${SHOW_SOON?menuRow('oAcct',tt('acSignIn')):''}${menuRow('oPriv',tt('pvBtn'))}${menuRow('oHelp',tt('hlBtn'))}${menuRow('oNew',tt('nwBtn'))}${menuRow('oAbout',tt('aboutBtn'))}${menuRow('oInst',tt('instBtn'))}</nav>
     <p class="tag" style="margin:8px 0 0;font-size:13px">${tt('langNote')}</p><small id="oNote" role="status" class="saved"></small>
     <div class="actions"><button class="primary" id="oBack">${tt('back')}</button></div>`,t=>{
     segBind(t,k=>{if(k==='hints')applyHints();if(k==='sound'){try{localStorage.setItem('sl-cs-sound',SET.sound?'1':'0')}catch(e){}window.dispatchEvent(new CustomEvent('stockholmsliv-sound',{detail:!!SET.sound}))}t.querySelector('#oNote').textContent=tt('savedNow')});
@@ -6336,7 +6342,7 @@ function optionsScreen(back){
     t.querySelector('#oAcc').onclick=sub(accessScreen);t.querySelector('#oPriv').onclick=sub(privacyScreen);t.querySelector('#oHelp').onclick=sub(helpScreen);t.querySelector('#oNew').onclick=sub(newsScreen);
     t.querySelector('#oInst').onclick=()=>installTry(t.querySelector('#oNote'));
     t.querySelector('#oAbout').onclick=()=>titleGo(()=>aboutScreen(()=>titleGo(()=>optionsScreen(back))));
-    t.querySelector('#oAcct').onclick=()=>titleGo(()=>accountScreen('login',()=>titleGo(()=>optionsScreen(back))));
+    const oa=t.querySelector('#oAcct');if(oa)oa.onclick=()=>titleGo(()=>accountScreen('login',()=>titleGo(()=>optionsScreen(back))));
     t.querySelector('#oBack').onclick=back})}
 function settingsScreen(back){
   titleShow(`<h2>${tt('setTitle')}</h2>

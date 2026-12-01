@@ -1458,7 +1458,11 @@ function endLife(){if(SV.mode!=='ended'){if(SV.mode==='blocked'||SV.mode==='supe
     return ok?'done':'failed'}catch(e){console.warn('save end',e);return 'failed'}}
 // ---------- the place you are in, saved with the life it belongs to (M7) ----------
 function placeStamp(s){return [s.day,s.hour,s.money,s.pos&&s.pos.x,s.pos&&s.pos.z].join('|')}
-function placeSave(){let p={kind:'street'};try{if(W&&W.placeState)p=W.placeState()||p}catch(e){console.warn('place',e)}p.stamp=placeStamp(S);S.place=p}
+// a saved place waits behind the title page until the player carries on (owner, 2026-12-01: nothing happens behind it);
+// saves made meanwhile keep that place, since the player has not moved
+const HELD={place:null,go:null};
+const heldDrop=()=>{HELD.place=HELD.go=null},heldResume=()=>{const go=HELD.go;heldDrop();if(go)go()};
+function placeSave(){let p={kind:'street'};try{if(HELD.place)p={...HELD.place};else if(W&&W.placeState)p=W.placeState()||p}catch(e){console.warn('place',e)}p.stamp=placeStamp(S);S.place=p}
 function placeValid(s){const p=s&&s.place;return !!(p&&typeof p==='object'&&p.kind&&p.kind!=='street'&&p.stamp===placeStamp(s))}
 // ---------- a life as a file: export, and import with checks that change nothing unless they all pass ----------
 const SAVE_FILE='stockholmsliv-save',SAVE_FILE_MAX=2*1024*1024;
@@ -6077,7 +6081,7 @@ function titleChrome(){const l=$('tLang');l.innerHTML=`<button data-l="sv" aria-
   ac.querySelector('button').onclick=()=>{if(TITLE.screen==='account')return;const prev=TITLE.cur;titleGo(()=>accountScreen('login',()=>titleGo(prev)))};
   $('tOsm').innerHTML=`${tt('map1')} <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>${tt('map2')}`}
 function titleGo(fn){TITLE.cur=fn;TITLE.screen='';fn()}
-function titleHide(){const t=$('title');if(!t)return;t.classList.add('out');setTimeout(()=>{if(t.classList.contains('out')){t.hidden=true;t.classList.remove('out');$('titleCard').innerHTML='';document.body.classList.remove('titleopen')}},450)}
+function titleHide(){const t=$('title');if(!t)return;t.classList.add('out');setTimeout(()=>{if(t.classList.contains('out')){t.hidden=true;t.classList.remove('out');$('titleCard').innerHTML='';document.body.classList.remove('titleopen');heldResume()}},450)}
 function titleShow(html,bind,bare){const t=$('title'),c=$('titleCard');c.innerHTML=`<div class="card${bare?'':' panel'}">${html}</div>`;t.hidden=false;t.classList.remove('out');document.body.classList.add('titleopen');titleChrome();bind&&bind(c);const f=c.querySelector('button.primary')||c.querySelector('button');f&&f.focus({preventScroll:true})}
 function showTitle(fresh){titleGo(()=>titleMain(fresh))}
 const STORE={ios:'',android:''};// put the App Store and Google Play addresses here when the apps are published; until then the badges say "coming soon" and are not links
@@ -6223,7 +6227,7 @@ function newLifeForm(back,step){
       if(isSwe){F.nat='Sweden';F.from='Sweden';if(NL.town==='Stockholm'){F.kind='stockholm';F.over=false}else{F.kind='sweden';F.city=NL.town}}
       else{const nm=worldCountry(NL.iso);F.kind='abroad';F.nat=nm;F.from=nm;F.route=0;F.status=NL.status==='eu'?'':NL.status;F.purpose=NL.status==='student'?'study':'work'}
       const copy=lifeReplaceCopy();if(copy){err.textContent=copy;return}// the life being played is kept as a copy first, or nothing changes
-      const go=()=>{titleHide();lifeFromForm(F)};if(!seenIntro())titleGo(()=>introSlides(go));else go()}})}
+      const go=()=>{heldDrop();titleHide();lifeFromForm(F)};if(!seenIntro())titleGo(()=>introSlides(go));else go()}})}
 
 /* ---------- more menus: accessibility, privacy and my data, help, what's new, install ---------- */
 const STORE_PREFIXES=['stockholm-life','stockholmsliv-','sl-'];
@@ -6376,7 +6380,8 @@ await Promise.race([TIMESYNC,new Promise(r=>setTimeout(r,3000))]);// a new life 
   const fadeLoader=()=>{const L=$('loading');if(!L)return;loadO(100);requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{L.style.opacity=0;setTimeout(()=>L.remove(),650)},CITY?120:2500)))};
   if(!CITY){const n=document.createElement('div');n.className='nogl';n.style.cssText='inset:auto;top:160px;left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 32px));background:var(--glass);border-radius:12px;z-index:5;line-height:1.45';n.textContent=location.protocol==='file:'?'The city cannot load when index.html is opened from disk. Run ./start.sh in this folder and open http://localhost:8000 instead.':'Could not load the city data from the data/ folder, so the map is empty. Check that ./start.sh is running in the game folder, then reload.';$('stage').appendChild(n)}
   if(!W){const n=document.createElement('div');n.className='nogl';n.style.cssText='inset:auto;top:160px;left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 32px));background:var(--glass);border-radius:12px;z-index:5;line-height:1.45';n.textContent='Your browser could not start 3D graphics (WebGL), so the city cannot be drawn. The game still works from the panels. Fix: quit the browser completely and reopen it (after a graphics crash Chrome blocks 3D until restart), and check that "Use graphics acceleration" is on in its settings.';$('stage').appendChild(n)}
-  else{W.placeAvatar(S.pos.x,S.pos.z,true);if(!S.addr&&S.home!=='none'){assignAddress();save()}W.setHome();W.syncCar();if(!S.wants.length)rollWants();if(S.flags&&S.flags.arlanda&&W.enterAirport)setTimeout(()=>W.enterAirport(),600);else if(resume&&W.restorePlace)setTimeout(()=>W.restorePlace(resume),600)}
+  else{W.placeAvatar(S.pos.x,S.pos.z,true);if(!S.addr&&S.home!=='none'){assignAddress();save()}W.setHome();W.syncCar();if(!S.wants.length)rollWants();const arr=S.flags&&S.flags.arlanda&&W.enterAirport,back=arr?()=>W.enterAirport():resume&&W.restorePlace?()=>W.restorePlace(resume):null;
+    if(back){if(TITLE_ON)Object.assign(HELD,{place:arr?null:resume,go:back});else setTimeout(back,600)}}
   syncClock();render();if(TITLE_ON)showTitle(fresh);else if(fresh)intro(REALTIME);
   fadeLoader();if(REALTIME)setInterval(()=>{if(!S)return;if(syncClock()){if(!liveFresh())rollWeather();render()}else $('time').textContent=hhmm(S.hour)},1000);// R2: a new Stockholm day rolls the offline weather
   if(SET.live){fetchLiveWeather().then(ok=>{if(ok)setTimeout(()=>wearTip(true),fresh?20000:2500)});setInterval(fetchLiveWeather,10*60e3);if(FLIGHT_RELAY){fetchFlights();setInterval(fetchFlights,10000)}}setInterval(()=>{if(Math.random()<0.35)incomingCall()},150000);

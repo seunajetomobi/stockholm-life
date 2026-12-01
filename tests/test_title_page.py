@@ -459,8 +459,9 @@ def test_background_details_reach_the_life(browser, server):
 
 
 def test_sign_in_and_create_account_screens(browser, server):
-    """Sign in top right beside the language switch, and inside Options; an honest screen while accounts are not switched on: nothing is sent or stored."""
-    ctx, page, err = game.new_page(browser, hook=True, realtime=True, title=True)
+    """Sign in top right beside the language switch, and inside Options; an honest screen while accounts are not switched on: nothing is sent or stored.
+    Hidden since the owner's request of 2026-11-30, so this runs with SHOW_SOON on."""
+    ctx, page, err = game.new_page(browser, hook=True, realtime=True, title=True, soon=True)
     page.set_default_timeout(90000)
     try:
         game.boot(page)
@@ -518,7 +519,7 @@ def test_sign_in_and_create_account_screens(browser, server):
 
 
 def test_sign_in_is_icon_only_on_a_phone(browser, server):
-    ctx, page, err = game.new_page(browser, hook=True, realtime=True, title=True, width=390, height=800, mobile=True)
+    ctx, page, err = game.new_page(browser, hook=True, realtime=True, title=True, width=390, height=800, mobile=True, soon=True)
     page.set_default_timeout(90000)
     try:
         game.boot(page)
@@ -682,6 +683,80 @@ def test_title_has_no_tagline_or_button_backgrounds_and_the_first_o_loads(browse
         for sel in ('#tAcct', '#tLang'):
             bg = page.evaluate("s => { const c = getComputedStyle(document.querySelector(s)); return [c.backgroundColor, c.backgroundImage, c.borderTopWidth] }", sel)
             assert bg[0] in ('rgba(0, 0, 0, 0)', 'transparent') and bg[1] == 'none' and bg[2] == '0px', (sel, bg)
+        assert err.uncaught == [], err.uncaught
+    finally:
+        ctx.close()
+
+
+# ---------- nothing "coming soon" on the title page (owner, 2026-11-30: "hide the Comming soon") ----------
+HIDDEN_JS = """() => { const t = document.getElementById('title'), a = document.getElementById('tAcct'), l = document.getElementById('tLang').getBoundingClientRect();
+  return {gone: t.querySelectorAll('.stores,.store,.storerow,.stsoon,.prov,.soon,#tAcctBtn,#oAcct,#acEmail,#acGo').length,
+          acct: [a.innerHTML, getComputedStyle(a).display], imgs: [...document.querySelectorAll('img')].filter(i => (i.getAttribute('src') || '').includes('assets/stores')).length,
+          text: t.innerText, labels: [...t.querySelectorAll('[aria-label]')].map(e => e.getAttribute('aria-label')).join('|'),
+          langRight: innerWidth - l.right, langTop: l.top, sw: document.documentElement.scrollWidth, vw: innerWidth} }"""
+
+
+@pytest.mark.parametrize('width,height,mobile', [(1366, 768, False), (390, 844, True)], ids=['desktop', 'phone'])
+def test_nothing_coming_soon_is_shown_focusable_or_loaded(browser, server, width, height, mobile):
+    ctx, page, err = game.new_page(browser, hook=True, realtime=True, title=True, width=width, height=height, mobile=mobile)
+    page.set_default_timeout(90000)
+    asked = []
+    page.on('request', lambda r: asked.append(r.url) if 'assets/stores' in r.url else None)
+    try:
+        # a stored value a later account feature might own stays as it was
+        ctx.add_init_script("try{localStorage.setItem('stockholmsliv-account-example','keep me')}catch(e){}")
+        game.boot(page)
+        assert game.wait_for(page, "() => { const t = document.getElementById('title'); return t && !t.hidden && /Start/i.test(t.innerText) }", 60)
+
+        def check(where):
+            r = page.evaluate(HIDDEN_JS)
+            assert r['gone'] == 0 and r['imgs'] == 0 and r['acct'] == ['', 'none'], (where, r)
+            said = (r['text'] + '|' + r['labels']).lower()
+            for word in ('coming soon', 'kommer snart', 'sign in', 'logga in', 'app store', 'google play'):
+                assert word not in said, (where, word, said)
+            assert r['langRight'] < 40 and r['langTop'] < 60 and r['sw'] <= r['vw'], (where, r)   # the language switch stays top right
+
+        def tab_ids():
+            seen = []
+            for _ in range(24):
+                page.keyboard.press('Tab')
+                seen.append(page.evaluate("() => { const a = document.activeElement; return a.id || a.dataset.l || a.dataset.k || a.tagName }"))
+            return set(seen)
+
+        for lang in ('sv', 'en'):
+            page.click(f'#tLang button[data-l="{lang}"]')
+            check(lang + ' main')
+            assert tab_ids() == {'tPlay', 'tOpt', 'tHow', 'sv', 'en', 'A'}, tab_ids()   # A: the map credit
+            # no empty box left under the buttons: the card ends where they do
+            gap = page.evaluate("() => document.querySelector('#titleCard .card').getBoundingClientRect().bottom - document.querySelector('#titleCard .btns').getBoundingClientRect().bottom")
+            assert gap < 4, gap
+            page.click('#tOpt')
+            check(lang + ' options')
+            assert not {'oAcct', 'tAcctBtn'} & tab_ids()
+            page.click('#oSaves')
+            check(lang + ' saved games')
+            page.click('#lBack')
+            page.click('#oBack')
+        assert asked == [], asked
+        assert page.evaluate("() => localStorage.getItem('stockholmsliv-account-example')") == 'keep me'
+        assert err.uncaught == [] and err.local_failures() == [], (err.uncaught, err.local_failures())
+    finally:
+        ctx.close()
+
+
+def test_a_published_store_shows_its_badge_without_the_switch(browser, server):
+    ctx, page, err = game.new_page(browser, realtime=True, title=True)
+    page.set_default_timeout(90000)
+    body = game.hooked_html()
+    empty = "const STORE={ios:'',android:''};"
+    assert body.count(empty) == 1
+    body = body.replace(empty, "const STORE={ios:'https://example.invalid/app',android:''};")
+    ctx.route('**/index.html', lambda route: route.fulfill(status=200, content_type='text/html; charset=utf-8', body=body))
+    try:
+        game.boot(page)
+        assert game.wait_for(page, "() => { const t = document.getElementById('title'); return t && !t.hidden && /Start/i.test(t.innerText) }", 60)
+        r = page.evaluate("() => ({n: document.querySelectorAll('#titleCard .store').length, href: document.querySelector('#titleCard a.store').getAttribute('href'), cap: document.querySelector('#titleCard .stsoon').innerText, acct: !!document.getElementById('tAcctBtn')})")
+        assert r == {'n': 1, 'href': 'https://example.invalid/app', 'cap': '', 'acct': False}, r
         assert err.uncaught == [], err.uncaught
     finally:
         ctx.close()

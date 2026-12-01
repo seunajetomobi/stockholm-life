@@ -151,7 +151,132 @@
     "civic / Bostadslistan"
    ],
    "place": "interior"
+  },
+  {
+   "id": "v6-76ec825-street",
+   "file": "v6-76ec825-street.json",
+   "storage_key": "stockholm-life-v4",
+   "save_version": 6,
+   "sha256": "9d336b1e36f00aa88f8594e3b88f5c8daa351c91ac255ec7bd0091b59f977367",
+   "bytes": 4468,
+   "keys": 67,
+   "name": "Fixture Anna",
+   "authenticity": "authentic: written by the real game at the source commit; the life and its actions through the game's UI, place entry and the save trigger through test hooks (see README)",
+   "source_commit": "76ec825de996c5ded3f98c7e613625a090f1973f",
+   "source_date": "2026-11-22",
+   "generator": "tests/fixtures/generate_saves.py",
+   "generator_commit": "d52a60d45830571a3153e4e7ef961f72ca56e7d9",
+   "actions": [
+    "civic / Request public documents",
+    "civic / Request public documents",
+    "civic / Request public documents",
+    "here / + Find a job",
+    "civic / Bostadslistan",
+    "sleep 3 nights (test hook)"
+   ],
+   "place": "street"
+  },
+  {
+   "id": "v6-76ec825-station",
+   "file": "v6-76ec825-station.json",
+   "storage_key": "stockholm-life-v4",
+   "save_version": 6,
+   "sha256": "e56f7173e9a4ff240235213d06d6ee5c84aca108ae0037552102337e323e8e73",
+   "bytes": 4332,
+   "keys": 69,
+   "name": "Fixture Anna",
+   "authenticity": "authentic: written by the real game at the source commit; the life and its actions through the game's UI, place entry and the save trigger through test hooks (see README)",
+   "source_commit": "76ec825de996c5ded3f98c7e613625a090f1973f",
+   "source_date": "2026-11-22",
+   "generator": "tests/fixtures/generate_saves.py",
+   "generator_commit": "d52a60d45830571a3153e4e7ef961f72ca56e7d9",
+   "actions": [
+    "civic / Request public documents",
+    "civic / Request public documents",
+    "civic / Request public documents",
+    "here / + Find a job",
+    "civic / Bostadslistan",
+    "sleep 3 nights (test hook)"
+   ],
+   "place": "station"
+  },
+  {
+   "id": "v6-76ec825-train",
+   "file": "v6-76ec825-train.json",
+   "storage_key": "stockholm-life-v4",
+   "save_version": 6,
+   "sha256": "f90f20cec37f2e071fbcd00e2a0dde20dbd219b9185cfc707c4bfc2274af2cf3",
+   "bytes": 4525,
+   "keys": 69,
+   "name": "Fixture Anna",
+   "authenticity": "authentic: written by the real game at the source commit; the life and its actions through the game's UI, place entry and the save trigger through test hooks (see README)",
+   "source_commit": "76ec825de996c5ded3f98c7e613625a090f1973f",
+   "source_date": "2026-11-22",
+   "generator": "tests/fixtures/generate_saves.py",
+   "generator_commit": "d52a60d45830571a3153e4e7ef961f72ca56e7d9",
+   "actions": [
+    "civic / Request public documents",
+    "civic / Request public documents",
+    "civic / Request public documents",
+    "here / + Find a job",
+    "civic / Bostadslistan",
+    "sleep 3 nights (test hook)"
+   ],
+   "place": "train"
+  },
+  {
+   "id": "v6-76ec825-interior",
+   "file": "v6-76ec825-interior.json",
+   "storage_key": "stockholm-life-v4",
+   "save_version": 6,
+   "sha256": "43e719683a9a03549331702370164ad4a87c9cb4b7810e75404cbd932734f042",
+   "bytes": 4813,
+   "keys": 67,
+   "name": "Fixture Anna",
+   "authenticity": "authentic: written by the real game at the source commit; the life and its actions through the game's UI, place entry and the save trigger through test hooks (see README)",
+   "source_commit": "76ec825de996c5ded3f98c7e613625a090f1973f",
+   "source_date": "2026-11-22",
+   "generator": "tests/fixtures/generate_saves.py",
+   "generator_commit": "d52a60d45830571a3153e4e7ef961f72ca56e7d9",
+   "actions": [
+    "civic / Request public documents",
+    "civic / Request public documents",
+    "civic / Request public documents",
+    "here / + Find a job",
+    "civic / Bostadslistan",
+    "sleep 3 nights (test hook)"
+   ],
+   "place": "interior"
   }
  ],
- "note": "Synthetic lives named \"Fixture Anna\" (v3-legacy: \"Old\"), made by the game or by hand; no real player data. See tests/fixtures/saves/README.md."
+ "note": "Synthetic lives named \"Fixture Anna\" (v3-legacy: \"Old\"), made by the game or by hand; no real player data. See tests/fixtures/saves/README.md.",
+ "slot_sets": [
+  {
+   "id": "v6-76ec825-two-slots",
+   "file": "slots/v6-76ec825-two-slots.json",
+   "sha256": "81b62eb2321c0955e911d061f56ce24c361a6e8f54b69c311710cec9d44d4bfe",
+   "bytes": 8370,
+   "storage_keys": [
+    "stockholm-life-slots-v1",
+    "stockholm-life-v4",
+    "stockholm-life-v4-slot-2"
+   ],
+   "save_version": 6,
+   "active": 2,
+   "name": "Fixture Anna",
+   "authenticity": "authentic: written by the real game at the source commit; the life and its actions through the game's UI, the slots, nights and the save through test hooks (see README)",
+   "source_commit": "76ec825de996c5ded3f98c7e613625a090f1973f",
+   "source_date": "2026-11-22",
+   "generator": "tests/fixtures/generate_saves.py",
+   "generator_commit": "d52a60d45830571a3153e4e7ef961f72ca56e7d9",
+   "actions": [
+    "civic / Request public documents",
+    "civic / Request public documents",
+    "civic / Request public documents",
+    "here / + Find a job",
+    "civic / Bostadslistan",
+    "sleep 3 nights (test hook)"
+   ]
+  }
+ ]
 }

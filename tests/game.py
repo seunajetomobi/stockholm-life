@@ -93,11 +93,13 @@ class Errors:
 
 def new_context(browser, realtime=False, title=False, **opts):
     """A browser context with the game's start-up preferences set before any page script runs.
-    The game runs on real Stockholm time and opens on the title page by default. The existing tests were written against
+    The game opens on the title page and runs on the game clock by default (real time needs the developer flag: owner, 2026-11-26). The existing tests were written against
     the game clock and the intro, so they keep that path unless a test asks for real time (realtime=True) or the title
     page (title=True). Every test makes its contexts here; tests/test_harness.py checks that none calls browser.new_context."""
     ctx = browser.new_context(**opts)
-    ctx.add_init_script("try{localStorage.setItem('stockholmsliv-realtime','%s');localStorage.setItem('stockholmsliv-title','%s')}catch(e){}" % ('1' if realtime else '0', '1' if title else '0'))
+    # realtime=True also sets the developer flag stockholmsliv-dev, without which the game ignores it; realtime=None sets neither (the game's own default)
+    rt = '' if realtime is None else "localStorage.setItem('stockholmsliv-realtime','%s');" % ('1' if realtime else '0') + ("localStorage.setItem('stockholmsliv-dev','1');" if realtime else '')
+    ctx.add_init_script("try{%slocalStorage.setItem('stockholmsliv-title','%s')}catch(e){}" % (rt, '1' if title else '0'))
     return ctx
 
 

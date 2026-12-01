@@ -1,4 +1,4 @@
-"""src/rules/realtime.js: the real-time flag, the derived clock and the developer-only fake clock.
+"""src/rules/realtime.js: the real-time flag (on only with the developer flag), the derived clock and the developer-only fake clock.
 
 Node only. Run alone with: python3 -m pytest tests/test_realtime.py"""
 import json
@@ -20,16 +20,39 @@ def test_interface():
     assert node("console.log(JSON.stringify(Object.keys(R).sort()))") == ['deriveClock', 'enabled', 'fakeNow']
 
 
+# Owner, 2026-11-26: real time turns on only with the developer flag stockholmsliv-dev=1, as the fake clock does. This is a
+# requirement change: the rows that turned it on before now carry that flag (DEV), and test_real_time_needs_the_developer_flag
+# checks the same inputs without it.
+DEV = '"stockholmsliv-dev":"1"'
+
+
 @pytest.mark.parametrize('search,store,want', [
-    ('', '{}', False), ('?realtime=1', '{}', True), ('?realtime=0', '{"stockholmsliv-realtime":"1"}', False),
-    ('', '{"stockholmsliv-realtime":"1"}', True), ('?realtime=yes', '{}', False), ('?x=1&realtime=1', '{}', True)])
+    ('', '{}', False), ('?realtime=1', '{%s}' % DEV, True), ('?realtime=0', '{"stockholmsliv-realtime":"1",%s}' % DEV, False),
+    ('', '{"stockholmsliv-realtime":"1",%s}' % DEV, True), ('?realtime=yes', '{%s}' % DEV, False), ('?x=1&realtime=1', '{%s}' % DEV, True),
+    ('?realtime=0', '{"stockholmsliv-realtime":"1"}', False)])
 def test_flag(search, store, want):
     assert node(f"console.log(R.enabled({json.dumps(search)},st({store})))") is want
 
 
 def test_flag_survives_missing_or_broken_storage():
-    r = node("console.log(JSON.stringify([R.enabled('',null),R.enabled('',undefined),R.enabled('',{getItem(){throw new Error('x')}}),R.enabled('?realtime=1',null)]))")
-    assert r == [False, False, False, True]
+    # without a readable storage there is no developer flag, so ?realtime=1 is ignored (it was true before the owner's 2026-11-26 rule)
+    r = node("console.log(JSON.stringify([R.enabled('',null),R.enabled('',undefined),R.enabled('',{getItem(){throw new Error('x')}}),R.enabled('?realtime=1',null),R.enabled('?realtime=1',{getItem(){throw new Error('x')}})]))")
+    assert r == [False, False, False, False, False]
+
+
+@pytest.mark.parametrize('search,store,dflt,want', [
+    # without the developer flag ?realtime=1 and stockholmsliv-realtime=1 are ignored, whatever the default
+    ('?realtime=1', '{}', 'false', False), ('', '{"stockholmsliv-realtime":"1"}', 'false', False), ('?realtime=1', '{"stockholmsliv-realtime":"1"}', 'false', False),
+    ('?x=1&realtime=1', '{}', 'false', False), ('?realtime=1', '{}', 'true', True), ('?realtime=1', '{"stockholmsliv-realtime":"0"}', 'true', False),
+    # only "1" is the developer flag
+    ('?realtime=1', '{"stockholmsliv-dev":"0"}', 'false', False), ('?realtime=1', '{"stockholmsliv-dev":"yes"}', 'false', False), ('?realtime=1', '{"stockholmsliv-dev":"true"}', 'false', False),
+    # the developer flag alone does not turn real time on
+    ('', '{%s}' % DEV, 'false', False), ('', '{%s}' % DEV, 'true', True),
+    # with it, the address wins over storage, and 0 always turns real time off
+    ('?realtime=1', '{"stockholmsliv-realtime":"0",%s}' % DEV, 'false', True), ('?realtime=0', '{"stockholmsliv-realtime":"1",%s}' % DEV, 'true', False),
+    ('', '{"stockholmsliv-realtime":"0",%s}' % DEV, 'true', False), ('?realtime=0', '{}', 'true', False), ('', '{"stockholmsliv-realtime":"0"}', 'true', False)])
+def test_real_time_needs_the_developer_flag(search, store, dflt, want):
+    assert node(f"console.log(R.enabled({json.dumps(search)},st({store}),{dflt}))") is want
 
 
 @pytest.mark.parametrize('tz', ['UTC', 'Asia/Tokyo', 'America/Los_Angeles'])
@@ -65,7 +88,7 @@ def test_fake_clock_needs_the_developer_flag():
 
 @pytest.mark.parametrize('search,store,dflt,want', [
     ('', '{}', 'true', True), ('', '{"stockholmsliv-realtime":"0"}', 'true', False), ('?realtime=0', '{}', 'true', False),
-    ('?realtime=1', '{"stockholmsliv-realtime":"0"}', 'true', True), ('', '{"stockholmsliv-realtime":"1"}', 'false', True),
+    ('?realtime=1', '{"stockholmsliv-realtime":"0",%s}' % DEV, 'true', True), ('', '{"stockholmsliv-realtime":"1",%s}' % DEV, 'false', True),
     ('', '{}', 'false', False), ('', '{"stockholmsliv-realtime":"yes"}', 'true', True)])
 def test_default_on_and_explicit_off(search, store, dflt, want):
     assert node(f"console.log(R.enabled({json.dumps(search)},st({store}),{dflt}))") is want

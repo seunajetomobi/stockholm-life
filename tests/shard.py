@@ -15,14 +15,18 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 
-# Seconds per file in CI, from run 45521784213 attempt 2 (PR #56, 2026-11-25: 1 h 51 min for the whole suite in one
+# test_save_fixtures.py, test_save_slot_ui.py, test_save_safety.py, test_m14.py, test_title_page.py, test_save_slots.py and
+# test_arrival_hall.py: measured on the sharded runs of PRs #76 and #77 (2026-12-01); test_save_fixtures.py had grown from
+# 1128 to over 2400 s (it ran past the 60-minute job limit alone), so it is now four files of about 25 min each (estimates, to be
+# replaced by measured times). The rest: Seconds per file in CI, from run 45521784213 attempt 2 (PR #56, 2026-11-25: 1 h 51 min for the whole suite in one
 # job); test_arrival_hall.py from run 45536626373 (PR #57), scaled to that runner. Files of open pull requests are
 # listed so the split stays even when they merge; a name without a file is ignored. Update when a file gets much
 # slower or faster (the per-file times are the gaps between the progress lines of a CI log).
 SECONDS = {
-    'test_save_fixtures.py': 1128, 'test_save_slot_ui.py': 1070, 'test_save_safety.py': 957, 'test_m14.py': 782,
-    'test_title_page.py': 565, 'test_save_slots.py': 540, 'test_arrival_hall.py': 516, 'test_save_place.py': 330,
-    'test_prompt_mouse.py': 239, 'test_menu_extras.py': 201, 'test_traincam.py': 174, 'test_live_check.py': 111,
+    'test_save_fixtures_slots.py': 1500, 'test_save_fixtures_older.py': 1400,
+    'test_save_fixtures_live.py': 1400, 'test_save_fixtures.py': 60, 'test_save_slot_ui.py': 790, 'test_save_safety.py': 993, 'test_m14.py': 737,
+    'test_title_page.py': 729, 'test_save_slots.py': 626, 'test_arrival_hall.py': 551, 'test_save_place.py': 330,
+    'test_prompt_mouse.py': 239, 'test_menu_extras.py': 201, 'test_traincam.py': 174, 'test_live_check.py': 111, 'test_title_pause.py': 352, 'test_ui_polish.py': 56,
     'test_smoke.py': 105, 'test_prompt_keyboard.py': 82, 'test_layout.py': 58, 'test_boat_rides.py': 47,
     'test_realtime_start.py': 40, 'test_save.py': 40, 'test_vehicle_lanes.py': 34, 'test_transit_rides.py': 27,
     'test_time_rules.py': 20, 'test_red_day_hours.py': 18, 'test_namnsdag_ui.py': 18, 'test_sun.py': 14,

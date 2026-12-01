@@ -75,6 +75,16 @@ def slot_set(sid):
 PERSONAL = r'https?://|[\w.+-]+@[\w-]+\.[a-z]{2,}|/home/|/Users/|[A-Za-z]:\\\\|\+\d[\d -]{8,}'
 
 
+def hungry_skip(e, fx):
+    """In a station or a train the clock runs on (M19), and while hunger is under 20 needsTick also lowers mood, 1.5 an hour."""
+    return ['mood'] if e['place'] in RESTORE and fx.get('hunger', 100) < 20 else []
+
+
+def check_hungry_mood(fx, mood, hunger):
+    """The only mood change allowed then: a quarter of the hunger lost (1.5 and 6 an hour), under half a point."""
+    assert abs((fx['mood'] - mood) - (fx['hunger'] - hunger) / 4) < 1e-6 and 0 <= fx['mood'] - mood < 0.5, (fx['mood'], fx['hunger'], mood, hunger)
+
+
 # ---------- the fixture files themselves (no browser) ----------
 def test_manifest_matches_the_files():
     listed = {e['file'] for e in MANIFEST}
@@ -235,9 +245,7 @@ def wait_for_place(page, place):
 @pytest.mark.parametrize('fid', IDS)
 def test_fixture_loads_saves_reloads_and_round_trips(browser, fid):
     e, raw, fx = fixture(fid)
-    skip = LIVE + RESTORE.get(e['place'], [])
-    if e['place'] in RESTORE and fx.get('hunger', 100) < 20:
-        skip = skip + ['mood']                       # needsTick: while hunger is under 20, station time also lowers mood, 1.5 an hour
+    skip = LIVE + RESTORE.get(e['place'], []) + hungry_skip(e, fx)
     ctx, page, err = game.new_page(browser, 1366, 768, hook=True, init_script=ONCE.format(k=json.dumps(e['storage_key']), v=json.dumps(raw)))
     try:
         game.boot(page)
@@ -251,7 +259,7 @@ def test_fixture_loads_saves_reloads_and_round_trips(browser, fid):
         assert gone == [], f'{fid}: loading changed the life: {gone}'
         if 'mood' in skip:
             now = page.evaluate(f"() => {{ {TS}.save(); return [{TS}.S.mood, {TS}.S.hunger] }}")
-            assert abs((fx['mood'] - now[0]) - (fx['hunger'] - now[1]) / 4) < 1e-6 and 0 <= fx['mood'] - now[0] < 0.5, (fx['mood'], fx['hunger'], now)
+            check_hungry_mood(fx, *now)
         # 2. saving, reloading and saving again changes nothing (a station or train keeps its clock and log, by design)
         first = stored(page)
         lost = page.evaluate(DIFF + "([a, b, skip]) => diff(a, b, skip)", [fx, first, skip + ['v']])
@@ -357,8 +365,11 @@ def test_live_life_keeps_its_day_and_hour_with_the_games_own_clock_setting(brows
         assert not game.intro_shown(page), f'{fid}: the saved life was not loaded'
         wait_for_place(page, e['place'])
         s = page.evaluate(f"() => JSON.parse(JSON.stringify({TS}.S))")
-        gone = page.evaluate(DIFF + "([a, b, skip]) => diff(a, b, skip)", [fx, s, LIVE + RESTORE.get(e['place'], []) + ['v']])
+        hungry = hungry_skip(e, fx)
+        gone = page.evaluate(DIFF + "([a, b, skip]) => diff(a, b, skip)", [fx, s, LIVE + RESTORE.get(e['place'], []) + hungry + ['v']])
         assert gone == [], f'{fid}: loading changed the life: {gone}'
+        if hungry:
+            check_hungry_mood(fx, s['mood'], s['hunger'])
         if e['place'] in RESTORE:                    # station time runs on (M19), by minutes, not to another time of day
             assert 0 <= s['hour'] - fx['hour'] < 0.5, f"{fid}: saved at {fx['hour']}, loaded at {s['hour']}"
         assert err.uncaught == [], err.uncaught

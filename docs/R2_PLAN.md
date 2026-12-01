@@ -2,7 +2,9 @@
 
 Status: **proposal, 2026-11-26; Q0 decided the same day.** Slice (a) is implemented on `feat/r2-world-realtime`. Slices (b) and (c) have not started. Stage R2 of [REALTIME_SPEC.md](REALTIME_SPEC.md); the writers of the hour are in [REALTIME_WRITERS.md](REALTIME_WRITERS.md). Line numbers are `index.html` at `1389ee6`.
 
-## 1. The premise has changed: real time is already on by default
+## 1. The premise when the plan was written: real time was on by default
+**Update, 2026-12-01:** this section describes `main` at `1389ee6`. Since the change that follows slice (a), `REALTIME_DEFAULT` is `false` and real time needs the developer flag (Q0, [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) §5).
+
 REALTIME_SPEC ("Design of R2 and R3 together") assumes the flag `REALTIME` is **off** by default, so that R2 can hide behind it until R3. On `main` it is **on**:
 - `REALTIME=RTIME.enabled(location.search, localStorage, true)` (1263). The `true` is the default.
 - It came from commit `4c1b010` (2026-11-22). That commit was on PR #53, which was closed, and was merged inside **PR #56** on 2026-11-25. **It is not live**: `live` is `76ec825`, which does not contain it.
@@ -68,4 +70,4 @@ Order: (a) → (b) → (c1) → (c2). (c) touches `sleep()`, which R3 turns into
 - `S.flags.snow` (the first snow, 2658) is never reset, so from a life's second November `winter()` is true all month.
 - `TEMP` (1276, the offline monthly temperatures) has no source.
 - `RTIME.fakeNow` (`?fakeclock=`) is not wired into the game; tests use `setFakeNow` directly.
-- `docs/PROJECT_STATUS.md` does not record that `REALTIME` is on by default on `main`.
+- `docs/PROJECT_STATUS.md` did not record that `REALTIME` was on by default on `main` (see the update in §1).

@@ -3367,9 +3367,13 @@ function buildWorld(){
       for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];const s=[a[0],a[1],b[0],b[1],w,cls,ei];
         for(let x=Math.floor((Math.min(a[0],b[0])-w)/RG);x<=Math.floor((Math.max(a[0],b[0])+w)/RG);x++)for(let z=Math.floor((Math.min(a[1],b[1])-w)/RG);z<=Math.floor((Math.max(a[1],b[1])+w)/RG);z++){const k=x+','+z;let L=g.get(k);if(!L)g.set(k,L=[]);L.push(s)}}}
     return g}
+  // road data is there before a tile is drawn: with the grid of a car's own street missing (tile not built yet), roadDepth answered
+  // from another street and read the car as off the road (KNOWN_ISSUES M27). The spare grids are dropped before they pile up
+  const roadSpare=new Map();
+  function roadGrid(k){let g=roadByTile.get(k)||roadSpare.get(k);if(!g){if(roadSpare.size>=96)roadSpare.clear();roadSpare.set(k,g=roadGridFor(CITY&&CITY.r.tiles[k]))}return g}
   // how deep (in units) a point is inside a carriageway; <=0 means not on a road
   function roadDepth(x,z){const ti=Math.floor(x/TS),tj=Math.floor(z/TS),k=Math.floor(x/RG)+','+Math.floor(z/RG);let best=-1,seg=null;
-    for(let ii=-1;ii<=1;ii++)for(let jj=-1;jj<=1;jj++){const g=roadByTile.get((ti+ii)+','+(tj+jj));if(!g)continue;const L=g.get(k);if(!L)continue;
+    for(let ii=-1;ii<=1;ii++)for(let jj=-1;jj<=1;jj++){const L=roadGrid((ti+ii)+','+(tj+jj)).get(k);if(!L)continue;
       for(const s of L){const dx=s[2]-s[0],dz=s[3]-s[1],L2=dx*dx+dz*dz||1e-9;let t=((x-s[0])*dx+(z-s[1])*dz)/L2;t=t<0?0:t>1?1:t;const d=Math.hypot(s[0]+dx*t-x,s[1]+dz*t-z);const dep=s[4]-d;if(dep>best){best=dep;seg=s}}}
     return [best,seg]}
   function crossingOK(x,z,seg){const B=FURN.get(Math.floor(x/TS)+','+Math.floor(z/TS));

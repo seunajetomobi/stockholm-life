@@ -9,14 +9,17 @@ test_bus_keeps_inside_the_street is geometry on the loaded city, without randomn
 a bus outside, calls the game's own busPlace (the function updateTransit calls) on each point and checks the result, and it shows that the old rule (the uncapped
 shift) does leave the street there. Taking the cap out of busPlace, or out of busKerb, makes it fail.
 test_traffic_stays_on_carriageways is a guard: cars driving on the ordinary road classes (4 to 9) stay inside the carriageway. Neither test changes
-anything in the game. Run alone with: python3 -m pytest tests/test_vehicle_lanes.py"""
+anything in the game.
+test_street_of_a_tile_not_built_yet_is_known is the cause of that guard failing now and then (KNOWN_ISSUES M27): a car on a street whose
+tile was not built yet was measured against another street. It takes a built tile's road grid away and gives it back in one step.
+Run alone with: python3 -m pytest tests/test_vehicle_lanes.py"""
 import time
 import pytest
 import game
 
 # a place in Vasastan (world units, 1 unit = 50 m) where a bus route line runs along the edge of a carriageway
 SPOT = (-11.37, -25.59)
-EXPOSE = 'window.__V={busKerb,busPlace,roadDepth,TRANSIT,agents,agentEdge,RW,get G(){return G}};return API;'
+EXPOSE = 'window.__V={busKerb,busPlace,roadDepth,roadByTile,edgePts,CITY,TRANSIT,agents,agentEdge,RW,get G(){return G}};return API;'
 
 # every bus route line within 8 units of the spot, in steps of 0.02 units (1 m): where the game's own busPlace puts a bus (the same function updateTransit calls) and,
 # for the old rule, where the uncapped shift would have put it. A bus is given a large smoothed shift (v.lo = 1) first, as one that has just come from a wide
@@ -50,7 +53,9 @@ def city(browser):
     game.start_life(page)
     game.clear_overlays(page)
     page.evaluate("([x, z]) => window.__TS.W.placeAvatar(x, z, true)", list(SPOT))
-    assert game.wait_for(page, f"() => window.__V && window.__V.roadDepth({SPOT[0]}, {SPOT[1]})[1] !== null", 120), 'the streets around the spot did not load'
+    # the spot's tile has been built (roadDepth alone also knows the streets of tiles that are not)
+    assert game.wait_for(page, f"""() => {{ const V = window.__V; if (!V) return false; const TS = V.CITY.b.ts;
+        return V.roadByTile.has(Math.floor({SPOT[0]} / TS) + ',' + Math.floor({SPOT[1]} / TS)) }}""", 120), 'the streets around the spot did not load'
     time.sleep(3)
     yield page
     ctx.close()
@@ -118,3 +123,30 @@ def _probe(city, found):
         assert depth is None or depth >= 0, f'edge {ei}: the car is drawn {-depth * 50:.1f} m outside the carriageway'
         measured += depth is not None
     return measured
+
+
+# The road grid is made when a tile is built, so on a busy or slow machine a car could be on a street whose tile had none yet; roadDepth
+# then answered from a neighbouring tile's street and read the car as outside the carriageway (CI: 1.3 to 2.5 m off a class-9 street).
+# One synchronous step, so no frame runs in between: take the grid of the spot's tile away, as before that tile is built, ask the game's
+# roadDepth about the furthest points a car may be drawn (RW/2 - 0.01 either side of its line) on every car street of the tile, put it back.
+UNBUILT = """([sx, sz]) => { const V = window.__V, G = V.G, TS = V.CITY.b.ts, key = Math.floor(sx / TS) + ',' + Math.floor(sz / TS);
+  const was = V.roadByTile.get(key); if (!was) return null;
+  const out = {key, points: 0, off: 0, otherStreet: 0, worst: []};
+  V.roadByTile.delete(key);
+  try { for (const ei of V.CITY.r.tiles[key]) { const e = G.E[ei], cls = e[2]; if (cls < 4 || cls > 9 || e[4] & 2) continue;
+      const P = V.edgePts(ei, e[0]), lim = V.RW[cls] / 2 - 0.01;
+      for (let i = 1; i < P.length; i++) { const ax = P[i-1][0], az = P[i-1][1], bx = P[i][0], bz = P[i][1], L = Math.hypot(bx - ax, bz - az); if (L < 1e-6) continue;
+        for (const u of [0, 0.25, 0.5, 0.75, 1]) for (const o of [-lim, 0, lim]) {
+          const r = V.roadDepth(ax + (bx - ax) * u - (bz - az) / L * o, az + (bz - az) * u + (bx - ax) / L * o); out.points++;
+          if (r[0] < 0) { out.off++; if (r[1]) out.otherStreet++; if (out.worst.length < 3) out.worst.push([ei, cls, r[0]]) } } } }
+  } finally { V.roadByTile.set(key, was) }
+  return out }"""
+
+
+@pytest.mark.browser
+@pytest.mark.hook
+def test_street_of_a_tile_not_built_yet_is_known(city):
+    r = city.evaluate(UNBUILT, list(SPOT))
+    assert r and r['points'] > 500, f'too few street points in the tile to mean anything: {r}'
+    assert r['off'] == 0, (f"{r['off']} of {r['points']} points inside a carriageway read as outside it while their tile is not built "
+                           f"({r['otherStreet']} measured against another street); edge, class, depth: {r['worst']}")

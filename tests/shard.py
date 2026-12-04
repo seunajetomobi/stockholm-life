@@ -26,7 +26,7 @@ SECONDS = {
     'test_save_fixtures_slots.py': 1500, 'test_save_fixtures_older.py': 1400,
     'test_save_fixtures_live.py': 1400, 'test_save_fixtures.py': 60, 'test_save_slot_ui.py': 790, 'test_save_safety.py': 993, 'test_m14.py': 737,
     'test_title_page.py': 729, 'test_save_slots.py': 626, 'test_arrival_hall.py': 551, 'test_save_place.py': 330,
-    'test_prompt_mouse.py': 239, 'test_menu_extras.py': 201, 'test_traincam.py': 174, 'test_live_check.py': 111, 'test_title_pause.py': 352, 'test_ui_polish.py': 56,
+    'test_prompt_mouse.py': 239, 'test_menu_extras.py': 201, 'test_traincam.py': 174, 'test_live_check.py': 111, 'test_title_pause.py': 352, 'test_diegetic_title.py': 300, 'test_ui_polish.py': 56,
     'test_smoke.py': 105, 'test_prompt_keyboard.py': 82, 'test_layout.py': 58, 'test_boat_rides.py': 47,
     'test_realtime_start.py': 40, 'test_save.py': 40, 'test_vehicle_lanes.py': 34, 'test_transit_rides.py': 27,
     'test_time_rules.py': 20, 'test_red_day_hours.py': 18, 'test_namnsdag_ui.py': 18, 'test_sun.py': 14,

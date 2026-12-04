@@ -122,9 +122,9 @@ def test_top_widgets_language_and_options(browser, server):
         assert r['l'] < 40 and r['bot'] < 40, r
         assert 'OpenStreetMap' in r['txt'] and 'contributors' in r['txt'], r
         assert 'AI' not in r['all'] and 'generated' not in r['all'].lower(), r
-        # five buttons, in the order of the design
+        # the in-world main menu's buttons, in the order of the design (owner, 2026-12-04: Load and New life on the edge HUD)
         order = page.evaluate("() => [...document.querySelectorAll('#titleCard button')].map(b => b.id)")
-        assert order == ['tPlay', 'tOpt', 'tHow'], order
+        assert order == ['tPlay', 'tLoad', 'tNew', 'tOpt', 'tHow'], order
         # language: Swedish changes the page and is remembered
         page.click('#tLang button[data-l="sv"]')
         # the main menu is in capitals through CSS, so innerText reads "STARTA": compare in lower case
@@ -266,7 +266,7 @@ def test_title_buttons_are_a_narrow_column(browser, server):
         game.boot(page)
         assert game.wait_for(page, "() => { const t = document.getElementById('title'); return t && !t.hidden && /Start/i.test(t.innerText) }", 60)
         w = page.evaluate("() => [...document.querySelectorAll('#titleCard .btns button')].map(b => b.offsetWidth)")  # layout width: a focused button is drawn slightly larger
-        assert len(w) == 3 and max(w) <= 262, w
+        assert len(w) == 5 and max(w) <= 262, w
         assert err.uncaught == [], err.uncaught
     finally:
         ctx.close()
@@ -726,7 +726,7 @@ def test_nothing_coming_soon_is_shown_focusable_or_loaded(browser, server, width
         for lang in ('sv', 'en'):
             page.click(f'#tLang button[data-l="{lang}"]')
             check(lang + ' main')
-            assert tab_ids() == {'tPlay', 'tOpt', 'tHow', 'sv', 'en', 'A'}, tab_ids()   # A: the map credit
+            assert tab_ids() == {'tPlay', 'tLoad', 'tNew', 'tOpt', 'tHow', 'sv', 'en', 'A'}, tab_ids()   # A: the map credit
             # no empty box left under the buttons: the card ends where they do
             gap = page.evaluate("() => document.querySelector('#titleCard .card').getBoundingClientRect().bottom - document.querySelector('#titleCard .btns').getBoundingClientRect().bottom")
             assert gap < 4, gap

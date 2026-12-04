@@ -130,6 +130,35 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible,select:focus-v
 @media (max-width:700px){.title{--bg:url(assets/title/stadshuset-1280.jpg)}}
 @media (min-width:1700px),(min-width:701px) and (min-resolution:2dppx){.title{--bg:url(assets/title/stadshuset-3840.jpg)}}
 .title[hidden]{display:none}.title.out{opacity:0;pointer-events:none}.title [hidden]{display:none!important}
+/* In-world main menu (owner, 2026-12-04): no photo, the live city behind; title and life top left, language top right,
+   buttons bottom right, a pulsing "Tap to play" at the bottom, the centre of the screen left open. Panels keep the photo. */
+.title.live{background:linear-gradient(180deg,rgba(4,12,28,.42),rgba(4,12,28,0) 24%,rgba(4,12,28,0) 66%,rgba(4,12,28,.5));display:block;padding:0;overflow:hidden}
+.title.live #titleCard .card{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:max(20px,env(safe-area-inset-bottom,0px));width:min(230px,calc(100% - 40px));margin:0;padding:0;background:none;box-shadow:none;transition:transform var(--hud-out,.25s) ease-in,opacity var(--hud-out,.25s) ease-in}
+.title.live #titleCard .btns{width:100%;gap:8px}
+.title.live #titleCard .card:not(.panel) .btns button{font-size:15px;padding:10px 14px}
+.title.live h1{position:fixed;left:max(22px,env(safe-area-inset-left,0px));top:max(16px,env(safe-area-inset-top,0px));margin:0;font-size:clamp(28px,3.6vw,46px);text-align:left;transition:transform var(--hud-out,.25s) ease-in,opacity var(--hud-out,.25s) ease-in}
+.title .tlife,.title .ttap{display:none}
+.title.live .tlife{display:flex;flex-direction:column;gap:2px;position:fixed;left:max(24px,env(safe-area-inset-left,0px));top:calc(max(16px,env(safe-area-inset-top,0px)) + clamp(42px,5vw,62px));color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55);font-size:15px;letter-spacing:.02em;transition:transform var(--hud-out,.25s) ease-in,opacity var(--hud-out,.25s) ease-in}
+.title.live .tlife b{font-weight:600;font-size:17px}
+.title.live .ttap{display:block;position:fixed;left:50%;bottom:max(34px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);font:600 15px/1 'Jost',sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.6);cursor:pointer;white-space:nowrap;animation:tapPulse 1.8s ease-in-out infinite}
+@keyframes tapPulse{0%,100%{opacity:.55}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.title.live .ttap{animation:none;opacity:.9}}
+.title.live .ttop,.title.live .tosm,.title.live .thel{transition:transform var(--hud-out,.25s) ease-in,opacity var(--hud-out,.25s) ease-in}
+/* Tap to play: the edge HUD slides off before the camera moves */
+.title.live.going h1,.title.live.going .tlife,.title.live.going .ttop{transform:translateY(-160%);opacity:0}
+.title.live.going #titleCard .card{transform:translateX(130%);opacity:0}
+.title.live.going .ttap{animation:none;opacity:0;transition:opacity var(--hud-out,.25s) ease-in}
+.title.live.going .tosm,.title.live.going .thel{transform:translateY(160%);opacity:0}
+/* the game's own panels stay out of the picture behind the in-world menu */
+body.tlive #stage>:not(canvas),body.tlive .dock,body.tlive #drawer,body.tgoing #stage>:not(canvas),body.tgoing .dock,body.tgoing #drawer{visibility:hidden}
+body.tlive #labels,body.tgoing #labels{display:none!important}
+@media (max-width:700px){
+  .title.live #titleCard .card{left:12px;right:12px;width:auto;bottom:max(12px,env(safe-area-inset-bottom,0px))}
+  .title.live #titleCard .btns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .title.live #titleCard .card:not(.panel) .btns button{font-size:12px;padding:8px 4px;letter-spacing:.04em}
+  .title.live .ttap{bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 104px);font-size:13px}
+  .title.live h1{font-size:30px}
+}
 .title button,.title input,.title select,.title textarea{font-family:inherit}
 /* language switch, top right: a paper pill */
 .title .ttop{position:fixed;top:max(14px,env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));z-index:1;display:flex;align-items:center;gap:8px}
@@ -4878,7 +4907,7 @@ const POSTERS_CITY=[['#f2b705','#1b1b1b','KANELBULLE','Färskt varje morgon','Ba
   function season(){const m=today().getMonth(),snowy=winter(),autumn=[9,10].includes(m)&&!snowy;
     landMat.color.set(snowy?0xe4e9ec:autumn?0x99937a:m===3?0x9ca083:0x9b9a85);
     agents.forEach(a=>{if(a.kind==='ped'&&a.g.userData.hat)a.g.userData.hat.visible=snowy||m===10});av.userData.hat.visible=snowy||m===10;clearTiles()}
-  function placeAvatar(x,z,snap){av.position.set(x,0.01,z);av.visible=true;if(snap){controls.target.copy(av.position);camera.position.copy(goodCamera(x,z));camAuto=-1}}
+  function placeAvatar(x,z,snap){av.position.set(x,0.01,z);av.visible=true;if(snap){menuStop();controls.target.copy(av.position);camera.position.copy(goodCamera(x,z));camAuto=-1}}
   // a camera spot behind you with nothing in the way, preferring to look along the street you stand on
   function goodCamera(x,z){const D=0.7,H=0.42,seg=roadDepth(x,z)[1];const base=seg?Math.atan2(seg[2]-seg[0],seg[3]-seg[1]):Math.atan2(0.32,0.62);const t=new THREE.Vector3(x,0.01,z);
     let best=null,bs=-1;for(const da of [0,Math.PI,Math.PI/2,-Math.PI/2,Math.PI/4,-Math.PI/4,3*Math.PI/4,-3*Math.PI/4]){const a=base+da,c=new THREE.Vector3(x+Math.sin(a)*D,H,z+Math.cos(a)*D);
@@ -4902,6 +4931,43 @@ const POSTERS_CITY=[['#f2b705','#1b1b1b','KANELBULLE','Färskt varje morgon','Ba
         const r2=route(last[0],last[1],dest[0],dest[1]);walkPath(r2.pts,()=>{chip.style.display='none';done()})}};rideTick(0)});
   }
   function emote(x){emoteT=x}
+  // ---------- diegetic title (owner, 2026-12-04): the main menu is the live city, framed by a low menu camera ----------
+  // MENU_CFG (outside buildWorld) holds every distance and timing. menuOn() frames the avatar from the MenuCameraAnchor,
+  // menuPlay() eases the camera to the normal follow camera, then hands control back to tick().
+  var MENU={on:false,trans:null,t:0,wave:0,baseYaw:0,p:null,tg:null};// var: placeAvatar may run before this line
+  function menuAnchor(){const C=MENU_CFG,a=av.position,yaw=av.rotation.y,fw=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
+    // in front of the character, turned 35-45° off its facing, low to the ground, looking past it down the street behind;
+    // of the candidate spots (both sides, three distances, a few extra turns) the one with the most open view wins
+    const tg=new THREE.Vector3(a.x-fw.x*C.lookBehind,a.y+C.targetHeight,a.z-fw.z*C.lookBehind);let best=null,bs=-1;
+    for(const sgn of [1,-1])for(const extra of [0,20,-15,40])for(const k of [1,0.8,0.6]){const ang=yaw+sgn*(C.camYawDeg+extra)*Math.PI/180,d=C.camDist*k;
+      const p=new THREE.Vector3(a.x+Math.sin(ang)*d,a.y+C.camHeight,a.z+Math.cos(ang)*d);
+      if(roofAt(p.x,p.z)>=p.y-0.005||viewBlocked(p,a))continue;
+      const dir=tg.clone().sub(p);dir.y=0;dir.normalize();let score=0;
+      for(let r=-3;r<=3;r++){const v=dir.clone().applyAxisAngle(new THREE.Vector3(0,1,0),r*0.16);let free=0;
+        for(let u=0.01;u<=0.6;u+=0.02){if(roofAt(p.x+v.x*u,p.z+v.z*u)>p.y)break;free=u}score+=free}
+      score-=Math.abs(extra)*0.004+(1-k)*0.3;if(score>bs){bs=score;best={p,tg:tg.clone(),sgn}}}
+    if(best)return best;
+    const ang=yaw+C.camYawDeg*Math.PI/180;return {p:new THREE.Vector3(a.x+Math.sin(ang)*C.camDist,a.y+C.camHeight*2,a.z+Math.cos(ang)*C.camDist),tg:a.clone(),sgn:1}}
+  function menuOn(){if(IN.on||CS.mode||DR.on||rideState||CUT.on||!av.visible&&!avHidden)return false;
+    const A=menuAnchor();MENU.on=true;MENU.trans=null;MENU.p=A.p;MENU.tg=A.tg;MENU.sgn=A.sgn;MENU.baseYaw=av.rotation.y;MENU.t=0;MENU.wave=menuNextWave();
+    camera.position.copy(A.p);controls.target.copy(A.tg);controls.update();return true}
+  const menuNextWave=()=>MENU_CFG.waveMin+Math.random()*(MENU_CFG.waveMax-MENU_CFG.waveMin);
+  function menuPlay(ms,done){if(!MENU.on){done&&done();return}MENU.on=false;av.rotation.y=MENU.baseYaw;
+    // the normal follow camera for this spot (as placeAvatar sets it) is where the transition ends
+    const p1=goodCamera(av.position.x,av.position.z),t1=new THREE.Vector3(av.position.x,0.02,av.position.z);
+    if(!(ms>0)){camera.position.copy(p1);controls.target.copy(t1);controls.update();done&&done();return}
+    emote(MENU_CFG.reactEmote);MENU.trans={p0:camera.position.clone(),t0:controls.target.clone(),p1,t1,u:0,ms,done,at:performance.now()}}
+  function menuStop(){if(!MENU)return;const d=MENU.trans&&MENU.trans.done;MENU.on=false;MENU.trans=null;d&&d()}
+  function menuTick(dt,T){if(IN.on||CUT.on||CS.mode||DR.on||rideState){menuStop();return}
+    if(MENU.trans){const M=MENU.trans;M.u=Math.min(1,(performance.now()-M.at)/M.ms);const e=M.u<0.5?4*M.u**3:1-(-2*M.u+2)**3/2;// ease in-out
+      camera.position.lerpVectors(M.p0,M.p1,e);controls.target.lerpVectors(M.t0,M.t1,e);controls.update();
+      if(M.u>=1){MENU.trans=null;M.done&&M.done()}return}
+    // idle: a slow drift of the anchor; every few seconds the character turns to the camera and waves
+    MENU.t+=dt;const C=MENU_CFG,sw=Math.sin(MENU.t*2*Math.PI/C.swayPeriod)*C.swayDeg*Math.PI/180,a=av.position;
+    const off=MENU.p.clone().sub(a);off.applyAxisAngle(new THREE.Vector3(0,1,0),sw*0.04);camera.position.copy(a).add(off);controls.target.copy(MENU.tg);controls.update();
+    MENU.wave-=dt;const toCam=Math.atan2(camera.position.x-a.x,camera.position.z-a.z);
+    let want=MENU.baseYaw;if(MENU.wave<0){want=toCam;if(MENU.wave<-C.waveHold){MENU.wave=menuNextWave()}else if(MENU.wave>-dt*1.5)emote(C.waveEmote)}
+    let dr=want-av.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));av.rotation.y+=dr*(1-Math.exp(-dt*4))}
   function refresh(){for(const k in lbls){lbls[k].classList.toggle('here',k===S.loc);lbls[k].classList.toggle('home',k===homeD())}meLbl.textContent=S.name;setCoat(BG[S.bg].coat);
     const sk=today().getMonth()+'-'+winter();if(sk!==lastSeason){lastSeason=sk;season()}
     snow.visible=S.weather==='snow';rain.visible=S.weather==='rain';
@@ -5885,10 +5951,11 @@ const POSTERS_CITY=[['#f2b705','#1b1b1b','KANELBULLE','Färskt varje morgon','Ba
     else{animPerson(av,av.position.distanceTo(lastAv),dt,moving,AV_S,running);if(emoteT>0){av.userData.body.position.y+=Math.abs(Math.sin(T*10))*0.6*emoteT;av.userData.lArm.rotation.x=-2.6*emoteT;av.userData.rArm.rotation.x=-2.6*emoteT}}
     }lastAv.copy(av.position);emoteT=Math.max(0,emoteT-dt*0.8);if((T*4|0)%4===0)syncLuggage();
     ring.material.opacity=0.55+0.3*Math.sin(T*3);
-    if(!CS.mode){const before=controls.target.clone();controls.target.lerp(new THREE.Vector3(follow.x,0.02,follow.z),1-Math.exp(-dt*((moving||rideState||walk)?9:5)));camera.position.add(controls.target.clone().sub(before));controls.update();flightLookTick(dt)}
+    if(MENU.on||MENU.trans)menuTick(dt,T);
+    else if(!CS.mode){const before=controls.target.clone();controls.target.lerp(new THREE.Vector3(follow.x,0.02,follow.z),1-Math.exp(-dt*((moving||rideState||walk)?9:5)));camera.position.add(controls.target.clone().sub(before));controls.update();flightLookTick(dt)}
     // third-person camera: when a building is between you and the camera, move in closer (quickly) and back out to your own zoom (slowly);
     // only if even a close camera is blocked, tilt up over the roofs
-    if(!IN.on&&!flightLook&&!CS.mode){const off=camera.position.clone().sub(controls.target);const L=off.length()||1e-6;if(camAuto<0||Math.abs(L-camAuto)>0.003)camWant=L;
+    if(!IN.on&&!flightLook&&!CS.mode&&!MENU.on&&!MENU.trans){const off=camera.position.clone().sub(controls.target);const L=off.length()||1e-6;if(camAuto<0||Math.abs(L-camAuto)>0.003)camWant=L;
       const dir=off.divideScalar(L);let clear=camWant;for(let i=1;i<=24;i++){const u=i/24*camWant;if(roofAt(controls.target.x+dir.x*u,controls.target.z+dir.z*u)>controls.target.y+0.03+dir.y*u){clear=Math.max(0.34,u-0.05);break}}
       const want=Math.min(camWant,clear),nl=L+(want-L)*Math.min(1,dt*(want<L?9:1.6));camera.position.copy(controls.target).addScaledVector(dir,nl);camAuto=nl;
       const sp=new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
@@ -5953,7 +6020,7 @@ const POSTERS_CITY=[['#f2b705','#1b1b1b','KANELBULLE','Färskt varje morgon','Ba
       if(t===0)JR.depAt=Math.max(JR.depAt,csClk()+1);else{JR.si=t-1;JR.d=JR.stops[t].d+HALF*CM;JR.v=0;JR.doors=0;jrArrive()}
       csLine(`Back on pendeltåg ${d.ref} to ${d.to} · ${JR.stops[JR.si].disp}`,6)});return true}
   tick();
-  const API={startLesson,inLesson:()=>!!COACH.mode,inJourney:()=>!!(CS&&CS.mode==='ride'),lookAtFlight,placeAvatar,landAt:info=>{if(IN.on)exitInterior(true);playLanding(info,()=>enterInterior('arlanda',{name:'Stockholm Arlanda Airport · Terminal 5 · Arrivals'},{}))},openGate:k=>{const gt=IN.gates&&IN.gates[k];if(!gt)return;IN.col=IN.col.filter(c=>!gt.c.includes(c));gt.m.forEach(m=>m.visible=false)},leaveAirportBy:(mode,dst,cb)=>{exitInterior(true);arriveBy(mode,dst,cb)},enterAirport:()=>{if(IN.on)exitInterior(true);enterInterior('arlanda',{name:'Stockholm Arlanda Airport · Terminal 5 · Arrivals'},{})},leaveAirport:(x,z)=>{exitInterior(true);const f=freeSpot(x,z)||[x,z];placeAvatar(f[0],f[1],true)},stationPos:k=>{const ll=k==='cityterminal'?[59.3318,18.0560]:[59.3303,18.0581];const [x,z]=P(ll[0],ll[1]);const f=freeSpot(x,z)||[x,z];return {x:f[0],z:f[1]}},avPos:()=>({x:av.position.x,z:av.position.z}),avSet:(x,z)=>{av.position.x=x;av.position.z=z},apVehSim:(n)=>{const out={bad:[],moved:0,lanes:0};const x0=AP.veh.map(v=>v.g.position.x);for(let k=0;k<n;k++){apVehTick(0.1);const by={};for(const v of AP.veh){if(v.mode==='gone')continue;(by[v.g.position.z.toFixed(3)]=by[v.g.position.z.toFixed(3)]||[]).push(v)}out.lanes=Math.max(out.lanes,Object.keys(by).length);for(const r of Object.values(by)){r.sort((a,b)=>a.g.position.x-b.g.position.x);for(let i=1;i<r.length;i++){const a=r[i-1],b=r[i];if(b.g.position.x-a.g.position.x<(a.g.userData.len+b.g.userData.len)/2-0.002)out.bad.push([k,a.lane,a.g.position.x,b.g.position.x])}}}out.moved=AP.veh.filter((v,i)=>Math.abs(v.g.position.x-x0[i])>0.01).length;out.big=AP.veh.some(v=>v.g.userData.len>0.3);return out},apDrawn:()=>AP.drawN||0,camAt:()=>[camera.position.x,camera.position.y,camera.position.z],apRacks:()=>Object.fromEntries(Object.entries(AP.racks||{}).map(([k,v])=>[k,v.length])),apTrolleyAt:rx=>{apTrolleyToggle(rx);return !!AP.trolley},apSpawnPair:()=>{const o=AP.veh.filter(v=>v.lane==='o'),r=o.slice(0,2);for(const v of o){v.mode='gone';v.t=r.includes(v)?0:99;v.g.position.x=-v.dir*(HW+1.5)}apVehTick(0.1);const live=r.filter(v=>v.mode!=='gone');return {live:live.length,gap:live.length===2?Math.abs(live[0].g.position.x-live[1].g.position.x)-(live[0].g.userData.len+live[1].g.userData.len)/2:null}},apVeh:()=>AP.veh.map(v=>({x:v.g.position.x,z:v.g.position.z,len:v.g.userData.len,lane:v.lane,mode:v.mode,stall:v.stall,h:v.g.userData.len>0.3?1:0})),lieDown,hideAv:h=>{avHidden=h;av.visible=!h},emergency,leaveScene,isDriving:()=>DR.on,busLinesAt,transitLinesAt,busRide,hospitalNear:(x,z)=>{const L=[['Karolinska Universitetssjukhuset Solna',59.3488,18.0307],['Södersjukhuset',59.3106,18.0521],['S:t Görans sjukhus',59.3376,18.0221],['Danderyds sjukhus',59.3919,18.0412]].map(([n,a,b])=>{const [hx,hz]=P(a,b);const f=freeSpot(hx,hz)||[hx,hz];return {name:n,x:f[0],z:f[1]}});return L.sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0]},setCoat,walkPath,ride,emote,refresh,season:()=>{lastSeason=''},snapTime,aurora:()=>{auroraT=1.2},route,streetName,isMoving:()=>inputVec().mag>0.08,setLook:n=>setLook(n),applyOutfit,setHome,syncCar,startDrive,stopDrive,nearPlaces,kindFor,poi:i=>POIS[i],
+  const API={menuOn,menuPlay,menuState:()=>MENU.trans?'transition':MENU.on?'menu':'off',audInit,startCue:()=>{try{audInit();if(AUD.ctx&&AUD.ctx.state==='suspended')AUD.ctx.resume();tone(784,0,0.16,0.07,'triangle');tone(1047,0.12,0.3,0.07,'triangle')}catch(e){}},startLesson,inLesson:()=>!!COACH.mode,inJourney:()=>!!(CS&&CS.mode==='ride'),lookAtFlight,placeAvatar,landAt:info=>{if(IN.on)exitInterior(true);playLanding(info,()=>enterInterior('arlanda',{name:'Stockholm Arlanda Airport · Terminal 5 · Arrivals'},{}))},openGate:k=>{const gt=IN.gates&&IN.gates[k];if(!gt)return;IN.col=IN.col.filter(c=>!gt.c.includes(c));gt.m.forEach(m=>m.visible=false)},leaveAirportBy:(mode,dst,cb)=>{exitInterior(true);arriveBy(mode,dst,cb)},enterAirport:()=>{if(IN.on)exitInterior(true);enterInterior('arlanda',{name:'Stockholm Arlanda Airport · Terminal 5 · Arrivals'},{})},leaveAirport:(x,z)=>{exitInterior(true);const f=freeSpot(x,z)||[x,z];placeAvatar(f[0],f[1],true)},stationPos:k=>{const ll=k==='cityterminal'?[59.3318,18.0560]:[59.3303,18.0581];const [x,z]=P(ll[0],ll[1]);const f=freeSpot(x,z)||[x,z];return {x:f[0],z:f[1]}},avPos:()=>({x:av.position.x,z:av.position.z}),avSet:(x,z)=>{av.position.x=x;av.position.z=z},apVehSim:(n)=>{const out={bad:[],moved:0,lanes:0};const x0=AP.veh.map(v=>v.g.position.x);for(let k=0;k<n;k++){apVehTick(0.1);const by={};for(const v of AP.veh){if(v.mode==='gone')continue;(by[v.g.position.z.toFixed(3)]=by[v.g.position.z.toFixed(3)]||[]).push(v)}out.lanes=Math.max(out.lanes,Object.keys(by).length);for(const r of Object.values(by)){r.sort((a,b)=>a.g.position.x-b.g.position.x);for(let i=1;i<r.length;i++){const a=r[i-1],b=r[i];if(b.g.position.x-a.g.position.x<(a.g.userData.len+b.g.userData.len)/2-0.002)out.bad.push([k,a.lane,a.g.position.x,b.g.position.x])}}}out.moved=AP.veh.filter((v,i)=>Math.abs(v.g.position.x-x0[i])>0.01).length;out.big=AP.veh.some(v=>v.g.userData.len>0.3);return out},apDrawn:()=>AP.drawN||0,camAt:()=>[camera.position.x,camera.position.y,camera.position.z],apRacks:()=>Object.fromEntries(Object.entries(AP.racks||{}).map(([k,v])=>[k,v.length])),apTrolleyAt:rx=>{apTrolleyToggle(rx);return !!AP.trolley},apSpawnPair:()=>{const o=AP.veh.filter(v=>v.lane==='o'),r=o.slice(0,2);for(const v of o){v.mode='gone';v.t=r.includes(v)?0:99;v.g.position.x=-v.dir*(HW+1.5)}apVehTick(0.1);const live=r.filter(v=>v.mode!=='gone');return {live:live.length,gap:live.length===2?Math.abs(live[0].g.position.x-live[1].g.position.x)-(live[0].g.userData.len+live[1].g.userData.len)/2:null}},apVeh:()=>AP.veh.map(v=>({x:v.g.position.x,z:v.g.position.z,len:v.g.userData.len,lane:v.lane,mode:v.mode,stall:v.stall,h:v.g.userData.len>0.3?1:0})),lieDown,hideAv:h=>{avHidden=h;av.visible=!h},emergency,leaveScene,isDriving:()=>DR.on,busLinesAt,transitLinesAt,busRide,hospitalNear:(x,z)=>{const L=[['Karolinska Universitetssjukhuset Solna',59.3488,18.0307],['Södersjukhuset',59.3106,18.0521],['S:t Görans sjukhus',59.3376,18.0221],['Danderyds sjukhus',59.3919,18.0412]].map(([n,a,b])=>{const [hx,hz]=P(a,b);const f=freeSpot(hx,hz)||[hx,hz];return {name:n,x:f[0],z:f[1]}});return L.sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0]},setCoat,walkPath,ride,emote,refresh,season:()=>{lastSeason=''},snapTime,aurora:()=>{auroraT=1.2},route,streetName,isMoving:()=>inputVec().mag>0.08,setLook:n=>setLook(n),applyOutfit,setHome,syncCar,startDrive,stopDrive,nearPlaces,kindFor,poi:i=>POIS[i],
     enterPlace:(p,o)=>{const k=kindFor(p);if(!k){showPoi(p);return}if(k==='club'&&!(S.hour>=21.5||S.hour<2)){toast('The club opens late in the evening');return}if(k==='club'&&!S.flags['club'+S.day]){if(S.money<200){toast('Entry is 200 kr');return}S.money-=200;S.flags['club'+S.day]=1;log('Paid 200 kr entry at '+p.name+'.');render()}enterInterior(k,p,o)},
     enterHome:()=>enterInterior('home',null,{}),showCrowd,exitInterior,setQueue:n=>{IN.queue=n},inside:()=>IN.on,driving:()=>DR.on,
     centralEntrance:()=>{csDoorsWorld();return CS_DOORS[0].w},inStation:()=>CS.mode,leaveStation:csForceOut,placeState,restorePlace};
@@ -5985,11 +6052,18 @@ const titleOpen=()=>{const t=document.getElementById('title');return !!t&&!t.hid
 // Outside means not on the card, the sign-in and language corner, the map credit or the copyright line, and not on the
 // page's scroll bar; the press must start outside too, so a drag from a slider or a text selection does nothing.
 (()=>{const t=$('title');let down=false;const out=e=>e.target instanceof Element&&!e.target.closest('.card,.ttop,.tosm,.thel')&&e.clientX<t.clientWidth&&e.clientY<t.clientHeight;
-  t.addEventListener('pointerdown',e=>{down=out(e)});t.addEventListener('click',e=>{const was=down;down=false;if(was&&out(e)&&titleOpen()&&!t.classList.contains('out'))titleBack()})})();
+  t.addEventListener('pointerdown',e=>{down=out(e)});t.addEventListener('click',e=>{const was=down;down=false;if(was&&out(e)&&titleOpen()&&!t.classList.contains('out')){if(TITLE.live)titleTap();else titleBack()}})})();
+// ---------- entry flow (owner, 2026-12-04): LOADING -> MENU_IDLE (the live city is the title page) -> TRANSITION_IN -> GAMEPLAY ----------
+// Every distance (world units, 1 = 50 m) and timing of the in-world menu lives here, to tweak in one place.
+const MENU_CFG={camYawDeg:38,camDist:0.2,camHeight:0.05,targetHeight:0.03,lookBehind:0.45,swayDeg:5,swayPeriod:16,
+  waveMin:6,waveMax:10,waveHold:1.6,waveEmote:0.7,reactEmote:1,hudOutMs:250,transitionMs:1000,loaderFadeMs:400};
+let GAME_STATE='LOADING';
+function setGameState(s){if(GAME_STATE===s)return;GAME_STATE=s;document.body.dataset.gstate=s;if(s!=='TRANSITION_IN')document.body.classList.remove('tgoing');try{window.dispatchEvent(new CustomEvent('stockholmsliv-state',{detail:s}))}catch(e){}}
+window.__gameState=()=>GAME_STATE;
 const TITLE_ON=(()=>{try{return localStorage.getItem('stockholmsliv-title')!=='0'}catch(e){return true}})();
 let LANG=(()=>{try{const v=localStorage.getItem(LANGKEY);if(v==='sv'||v==='en')return v}catch(e){}return /^sv/i.test(navigator.language||'')?'sv':'en'})();
 const TXT={
- en:{qTitle:'Quit to the title page?',qAsk:'Do you want to save your game first?',qSave:'Save and quit',qNo:'Quit without saving',qCancel:'Keep playing',start:'Start',cont:'Continue',newlife:'New life',options:'Options',how:'How to Play',settings:'Settings',saves:'Saves',
+ en:{qTitle:'Quit to the title page?',qAsk:'Do you want to save your game first?',qSave:'Save and quit',qNo:'Quit without saving',qCancel:'Keep playing',start:'Start',tapPlay:'Tap to play',tapNew:'Tap to start a life',mLoad:'Load',mNew:'New life',newHere:'New to Stockholm',cont:'Continue',newlife:'New life',options:'Options',how:'How to Play',settings:'Settings',saves:'Saves',
   next:'Next',skip:'Skip',back:'Back',
   aboutBtn:'About and credits',abMap:'Map and places',abContrib:'contributors',abPlaces:'Countries and home towns',abWeather:'Weather',abTransit:'Public transport',abMoney:'Exchange rates',abVia:'via',abFlights:'Flights',abRoutes:'routes from',abType:'Lettering',abEngine:'3D engine',
   accBtn:'Accessibility',axTitle:'Accessibility',axText:'Text size',axTextD:'Makes the menus and dialogs larger or smaller.',tzSmall:'Small',tzNormal:'Normal',tzLarge:'Large',tzXL:'Extra large',axContrast:'High contrast',axContrastD:'Stronger borders and plain backgrounds.',axMotion:'Reduce motion',axMotionD:'Turns off sliding and fading effects.',axNote:'These apply to menus and dialogs. The 3D city follows your graphics setting.',
@@ -6028,7 +6102,7 @@ const TXT={
    ['Move and act','Walk with the joystick or WASD, tap a street to auto-walk, tap a shop to look inside. Your phone has chats, mail, maps, SL and banking.'],
    ['Your life is saved here','Saves stay in this browser. Use Saves on the title page to keep several lives, export a backup or restore one.']],
   map1:'Map ©',map2:' contributors'},
- sv:{qTitle:'Avsluta till startsidan?',qAsk:'Vill du spara spelet först?',qSave:'Spara och avsluta',qNo:'Avsluta utan att spara',qCancel:'Fortsätt spela',start:'Starta',cont:'Fortsätt',newlife:'Nytt liv',options:'Alternativ',how:'Så spelar du',settings:'Inställningar',saves:'Sparade liv',
+ sv:{qTitle:'Avsluta till startsidan?',qAsk:'Vill du spara spelet först?',qSave:'Spara och avsluta',qNo:'Avsluta utan att spara',qCancel:'Fortsätt spela',start:'Starta',tapPlay:'Tryck för att spela',tapNew:'Tryck för att börja ett liv',mLoad:'Ladda',mNew:'Nytt liv',newHere:'Ny i Stockholm',cont:'Fortsätt',newlife:'Nytt liv',options:'Alternativ',how:'Så spelar du',settings:'Inställningar',saves:'Sparade liv',
   next:'Nästa',skip:'Hoppa över',back:'Tillbaka',
   aboutBtn:'Om och tack',abMap:'Karta och platser',abContrib:'-bidragsgivare',abPlaces:'Länder och hemorter',abWeather:'Väder',abTransit:'Kollektivtrafik',abMoney:'Växelkurser',abVia:'via',abFlights:'Flyg',abRoutes:'rutter från',abType:'Typsnitt',abEngine:'3D-motor',
   accBtn:'Tillgänglighet',axTitle:'Tillgänglighet',axText:'Textstorlek',axTextD:'Gör menyer och dialogrutor större eller mindre.',tzSmall:'Liten',tzNormal:'Normal',tzLarge:'Stor',tzXL:'Extra stor',axContrast:'Hög kontrast',axContrastD:'Tydligare kanter och enkla bakgrunder.',axMotion:'Minska rörelse',axMotionD:'Stänger av glidande och tonande effekter.',axNote:'Gäller menyer och dialogrutor. 3D-staden följer din grafikinställning.',
@@ -6074,7 +6148,7 @@ const TIPS={en:['Shops and offices keep real Stockholm opening hours.','Tap a st
   sv:['Butiker och kontor har riktiga öppettider i Stockholm.','Tryck på en gata för att gå dit, eller använd WASD.','I telefonen finns chatt, post, kartor, SL och bank.','Osäker på vad du ska göra? Kortet Nästa steg visar vad som kommer.','Det du gör tar tid. Sov för att börja nästa dag.']};
 const seenIntro=()=>{try{return localStorage.getItem(SEENKEY)==='1'}catch(e){return false}};
 const markIntro=()=>{try{localStorage.setItem(SEENKEY,'1')}catch(e){}};
-const TITLE={cur:null,timer:0,screen:''};
+const TITLE={cur:null,timer:0,screen:'',live:false,fresh:false,going:false};
 // Owner, 2026-11-30: "hide the Comming soon". false hides what does not work yet: the badges of unpublished apps and every
 // way to the account screen (Sign in top right and in Options, the cloud line under saved games; none of its buttons signs
 // anyone in). true shows them again, when real apps and accounts exist. Nothing stored is read or changed by this.
@@ -6085,9 +6159,11 @@ function titleChrome(){const l=$('tLang');l.innerHTML=`<button data-l="sv" aria-
   const ac=$('tAcct');ac.hidden=!SHOW_SOON;ac.innerHTML=!SHOW_SOON?'':`<button type="button" id="tAcctBtn" aria-label="${tt('acSignIn')}"><svg viewBox="0 0 22 22" width="18" height="18" aria-hidden="true"><circle cx="11" cy="7.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.8 19c.9-3.7 3.7-5.4 7.2-5.4s6.3 1.7 7.2 5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="alabel">${tt('acSignIn')}</span></button>`;
   const ab=ac.querySelector('button');if(ab)ab.onclick=()=>{if(TITLE.screen==='account')return;const prev=TITLE.cur;titleGo(()=>accountScreen('login',()=>titleGo(prev)))};
   $('tOsm').innerHTML=`${tt('map1')} <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>${tt('map2')}`}
-function titleGo(fn){TITLE.cur=fn;TITLE.screen='';fn()}
-function titleHide(){const t=$('title');if(!t)return;t.classList.add('out');setTimeout(()=>{if(t.classList.contains('out')){t.hidden=true;t.classList.remove('out');$('titleCard').innerHTML='';document.body.classList.remove('titleopen');heldResume()}},450)}
-function titleShow(html,bind,bare){const t=$('title'),c=$('titleCard');c.innerHTML=`<div class="card${bare?'':' panel'}">${html}</div>`;t.hidden=false;t.classList.remove('out');document.body.classList.add('titleopen');titleChrome();bind&&bind(c);const f=c.querySelector('button.primary')||c.querySelector('button');f&&f.focus({preventScroll:true})}
+function titleGo(fn){TITLE.cur=fn;TITLE.screen='';TITLE.live=false;fn()}
+function titleHide(){const t=$('title');if(!t)return;t.classList.add('out');document.body.classList.toggle('tgoing',document.body.classList.contains('tlive'));document.body.classList.remove('tlive');
+  if(W&&W.menuState&&W.menuState()!=='off'){setGameState('TRANSITION_IN');W.menuPlay(HELD.go?0:MENU_CFG.transitionMs,()=>{TITLE.going=false;setGameState('GAMEPLAY')})}else{TITLE.going=false;setGameState('GAMEPLAY')}setTimeout(()=>{if(t.classList.contains('out')){t.hidden=true;t.classList.remove('out');$('titleCard').innerHTML='';document.body.classList.remove('titleopen');heldResume()}},450)}
+function titleShow(html,bind,bare){const t=$('title'),c=$('titleCard');c.innerHTML=`<div class="card${bare?'':' panel'}">${html}</div>`;t.hidden=false;t.classList.remove('out');document.body.classList.add('titleopen');
+  const live=TITLE.live&&!TITLE.going&&!!(W&&W.menuOn&&(W.menuState()==='menu'||W.menuOn()));t.classList.toggle('live',live);t.classList.remove('going');t.style.setProperty('--hud-out',MENU_CFG.hudOutMs+'ms');document.body.classList.toggle('tlive',live);if(live)setGameState('MENU_IDLE');titleChrome();bind&&bind(c);const f=c.querySelector('button.primary')||c.querySelector('button');f&&f.focus({preventScroll:true})}
 function showTitle(fresh){titleGo(()=>titleMain(fresh))}
 const STORE={ios:'',android:''};// put the App Store and Google Play addresses here when the apps are published; until then a badge shows only with SHOW_SOON, under "coming soon" and not as a link
 // The stores' own badges, unchanged (assets/stores/README.md). With an address a badge is the link; without one it is hidden, or with SHOW_SOON a plain image under "Coming soon".
@@ -6096,15 +6172,30 @@ const storeHtml=()=>{const L=LANG==='sv'?'sv':'en',B=[['ios','App Store','Downlo
   const img=(alt,src,cls)=>`<img class="${cls}" src="${src}" alt="${alt}" draggable="false">`;
   return `<div class="stores"><p class="stsoon">${STORE.ios||STORE.android?'':tt('stSoon')}</p><div class="storerow">${B.map(([k,n,alt,src,cls])=>STORE[k]?`<a class="store" href="${STORE[k]}" target="_blank" rel="noopener" aria-label="${alt}">${img(alt,src,cls)}</a>`:`<span class="store pending" role="group" aria-label="${n}: ${tt('stSoon')}">${img(alt,src,cls)}</span>`).join('')}</div></div>`};
 function titleMain(fresh){
-  const started=!!(S&&S.flags&&S.flags.started)&&!fresh;
+  const here=!!(S&&S.flags&&S.flags.started)&&!fresh,other=here?null:lifeSlot();TITLE.live=true;TITLE.fresh=fresh;
+  const who=here?{n:S.name,d:S.day,m:S.money}:other?{n:other.title||other.name||'',d:other.day,m:other.money}:null;
+  // edge HUD (owner, 2026-12-04): title and the life top left, language top right, buttons bottom right, the centre left open for the city
   titleShow(`<h1>Stockholms<span>liv</span></h1>
-    <div class="btns"><button class="primary" id="tPlay">${tt('start')}</button>
+    <div class="tlife" aria-live="polite">${who?`<b>${esc2(who.n)}</b><span>${tt('dayN')} ${who.d} · ${kr(who.m)}</span>`:`<b>${tt('newHere')}</b>`}</div>
+    <div class="ttap" id="tTap" role="note">${who?tt('tapPlay'):tt('tapNew')}</div>
+    <div class="btns"><button class="primary" id="tPlay">${tt('start')}</button><button id="tLoad">${tt('mLoad')}</button><button id="tNew">${tt('mNew')}</button>
     <button id="tOpt">${tt('options')}</button><button id="tHow">${tt('how')}</button></div>
     ${storeHtml()}`,t=>{
+    const main=()=>titleGo(()=>titleMain(fresh)),form=()=>titleGo(()=>newLifeForm(main));
     t.querySelector('#tPlay').onclick=()=>titleGo(()=>startChoice(fresh));
-    t.querySelector('#tOpt').onclick=()=>titleGo(()=>optionsScreen(()=>titleGo(()=>titleMain(fresh))));
-    t.querySelector('#tHow').onclick=()=>titleGo(()=>introSlides(()=>titleGo(()=>titleMain(fresh)),true));
+    t.querySelector('#tLoad').onclick=()=>titleGo(()=>loadScreen(main));
+    t.querySelector('#tNew').onclick=()=>{if(here)titleGo(()=>titleNewLife(form,main));else form()};
+    t.querySelector('#tOpt').onclick=()=>titleGo(()=>optionsScreen(main));
+    t.querySelector('#tHow').onclick=()=>titleGo(()=>introSlides(main,true));
+    t.querySelector('#tTap').onclick=titleTap;
     },true)}
+// Tap to play: continue the life (the camera eases into play), switch to the saved life, or open the new-life form
+function titleTap(){if(!TITLE.live||TITLE.going)return;const fresh=TITLE.fresh,here=!!(S&&S.flags&&S.flags.started)&&!fresh,other=here?null:lifeSlot();
+  try{W&&W.audInit&&W.audInit()}catch(e){}
+  if(here){TITLE.going=true;const t=$('title');t.classList.add('going');setGameState('TRANSITION_IN');try{W&&W.startCue&&W.startCue()}catch(e){}
+    setTimeout(titleHide,MENU_CFG.hudOutMs);return}
+  if(other){const e=slotSwitch(other.id);if(e)toast(e);return}
+  titleGo(()=>newLifeForm(()=>titleGo(()=>titleMain(fresh))))}
 
 function lifeSlot(){const rows=SLOT_IDS.map(slotInfo);return rows.find(r=>r.active&&r.st==='life')||rows.find(r=>r.st==='life')||null}
 function startChoice(fresh){const here=!!(S&&S.flags&&S.flags.started)&&!fresh,other=here?null:lifeSlot(),canCont=here||!!other,back=()=>titleGo(()=>titleMain(fresh));
@@ -6383,7 +6474,7 @@ await Promise.race([TIMESYNC,new Promise(r=>setTimeout(r,3000))]);// a new life 
   try{CITY=await loadCity();matchServices()}catch(e){console.error(e);CITY=null;$('loading')&&$('loading').classList.add('err');$('loadtxt').textContent='Could not load the real city data, so you get a simplified Stockholm. ('+e.message+')'}
   try{W=buildWorld()}catch(e){console.error(e);W=null}
   // the loading screen fades only after the title page is painted under it, so the game is never seen half-built
-  const fadeLoader=()=>{const L=$('loading');if(!L)return;loadO(100);requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{L.style.opacity=0;setTimeout(()=>L.remove(),650)},CITY?120:2500)))};
+  const fadeLoader=()=>{const L=$('loading');if(!L)return;loadO(100);requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{L.style.transition=`opacity ${MENU_CFG.loaderFadeMs}ms ease`;L.style.opacity=0;setTimeout(()=>{L.remove();if(GAME_STATE==='LOADING')setGameState(titleOpen()?'MENU_IDLE':'GAMEPLAY')},MENU_CFG.loaderFadeMs+50)},CITY?120:2500)))};
   if(!CITY){const n=document.createElement('div');n.className='nogl';n.style.cssText='inset:auto;top:160px;left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 32px));background:var(--glass);border-radius:12px;z-index:5;line-height:1.45';n.textContent=location.protocol==='file:'?'The city cannot load when index.html is opened from disk. Run ./start.sh in this folder and open http://localhost:8000 instead.':'Could not load the city data from the data/ folder, so the map is empty. Check that ./start.sh is running in the game folder, then reload.';$('stage').appendChild(n)}
   if(!W){const n=document.createElement('div');n.className='nogl';n.style.cssText='inset:auto;top:160px;left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 32px));background:var(--glass);border-radius:12px;z-index:5;line-height:1.45';n.textContent='Your browser could not start 3D graphics (WebGL), so the city cannot be drawn. The game still works from the panels. Fix: quit the browser completely and reopen it (after a graphics crash Chrome blocks 3D until restart), and check that "Use graphics acceleration" is on in its settings.';$('stage').appendChild(n)}
   else{W.placeAvatar(S.pos.x,S.pos.z,true);if(!S.addr&&S.home!=='none'){assignAddress();save()}W.setHome();W.syncCar();if(!S.wants.length)rollWants();const arr=S.flags&&S.flags.arlanda&&W.enterAirport,back=arr?()=>W.enterAirport():resume&&W.restorePlace?()=>W.restorePlace(resume):null;

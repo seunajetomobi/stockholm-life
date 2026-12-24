@@ -591,9 +591,6 @@ h2.hero{font-size:34px;background:linear-gradient(90deg,var(--sweblue),#3a86ff 4
 .cshud b{font:700 14px var(--display);letter-spacing:.05em;text-transform:uppercase}.cshud .chip{background:rgba(255,255,255,.1);border-radius:7px;padding:3px 8px;font-variant-numeric:tabular-nums}.cshud .chip.ok{background:#1f6b45}.cshud .chip.bad{background:#7a2b26}
 .cshud button{font:700 12px var(--display);letter-spacing:.07em;text-transform:uppercase;border:0;border-radius:8px;padding:7px 11px;background:rgba(255,255,255,.16);color:var(--glass-ink);cursor:pointer}.cshud button.hi{background:var(--amber);color:#0A1219}
 .csline{position:absolute;left:50%;top:calc(var(--boardH,74px) + 78px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:none;background:#0b3a6e;color:#fff;padding:7px 14px;border-radius:18px;font:600 13px var(--body);z-index:5;width:max-content;max-width:calc(100% - 32px);text-align:center;pointer-events:none}
-.cscine{position:fixed;inset:0;pointer-events:none;z-index:8;display:none}.cscine::before,.cscine::after{content:"";position:absolute;left:0;right:0;height:9vh;background:#000}.cscine::before{top:0}.cscine::after{bottom:0}
-.cscine button{pointer-events:auto;position:absolute;right:20px;bottom:calc(9vh + 16px);font:700 15px var(--display);letter-spacing:.08em;text-transform:uppercase;border:0;border-radius:10px;padding:11px 18px;background:var(--amber);color:#0A1219;cursor:pointer}
-.cscine span{position:absolute;left:20px;bottom:calc(9vh + 24px);color:#fff;font:600 14px var(--body);text-shadow:0 1px 4px #000}
 .csfx input,.csfx select,.modal select{font:600 15px var(--body);padding:7px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--fg)}.csfx .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .csboard{background:#070a0e;color:#f2f5f7;border-radius:10px;padding:10px;font:600 13px var(--body);display:grid;gap:4px}.csboard .r{display:grid;grid-template-columns:48px 1fr 40px 96px;gap:6px}.csboard .h{color:#8c99a6;font-size:11px;text-transform:uppercase}
 @media (max-width:600px){.csprompt{bottom:calc(200px + env(safe-area-inset-bottom,0px))}.cshud{font-size:12px}.cshud button{padding:6px 8px}}
@@ -669,7 +666,7 @@ body.ringing-on .dock [data-tab="phone"] svg,body.ringing-on .dock [data-tab="ph
   <div class="places" id="places" aria-label="Your places"></div>
   <div class="hint" id="hint">Joystick or WASD to walk · tap a street to auto-walk · tap a shop to look · drag to turn</div>
   <div class="ctrls"><button id="quitBtn" aria-label="Quit to the title page">⏻</button><button id="zfind" aria-label="Find shops and places">⌕</button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zme" aria-label="Center on you" style="font-size:16px">◎</button></div>
-  <div class="inhud" id="inhud"><b id="inTitle"></b><button id="inLeave">Leave</button></div><button class="inact" id="inAct"></button><div class="csprompt" id="csPrompt" role="dialog" aria-live="polite"></div><div class="cshud" id="csHud"></div><div class="csline" id="csLine" aria-live="polite"></div><div class="cscine" id="csCine"><span></span><button>Skip ▸▸</button></div>
+  <div class="inhud" id="inhud"><b id="inTitle"></b><button id="inLeave">Leave</button></div><button class="inact" id="inAct"></button><div class="csprompt" id="csPrompt" role="dialog" aria-live="polite"></div><div class="cshud" id="csHud"></div><div class="csline" id="csLine" aria-live="polite"></div>
   <div class="drivehud" id="drivehud"><span class="limit" id="lim">50</span><span id="spd">0 km/h</span><span id="coach"></span><button id="park">Park</button></div>
   <div class="joy" id="joy" aria-label="Move joystick"><div class="knob" id="knob"></div></div>
   <button class="runbtn" id="runbtn" aria-pressed="false">Run</button>
@@ -1507,7 +1504,7 @@ const slotPut=(idx,m)=>{const o=idx.slots.find(x=>x.id===m.id);if(o&&o.label)m.l
 // '' when nothing stops a slot action, else the reason
 function slotGate(){if(SL.id===null||SL.stuck)return 'Your save slots need attention, so nothing was changed.';try{if(!slotsMine())return 'Your saves were changed in another tab, so nothing was changed. Reload and try again.'}catch(e){return 'Your browser\'s storage cannot be read, so nothing was changed.'}return ''}
 function slotBusy(){if(busy)return 'A journey or an arrest is in progress. Finish it first, then try again.';if(W&&W.inLesson&&W.inLesson())return 'A driving lesson is in progress. Finish it first, then try again.';
-  if(W&&W.isDriving&&W.isDriving())return 'You are driving. Stop first, then try again.';if(W&&W.inJourney&&W.inJourney())return 'You are on a train ride. Get off first, then try again.';return ''}
+  if(W&&W.isDriving&&W.isDriving())return 'You are driving. Stop first, then try again.';return ''}
 // the life in this tab is written and read back before it is left; '' when it is safe (or there is nothing to store)
 function slotFlush(){if(!S||!S.flags||!S.flags.started||SV.mode==='pending'||SV.mode==='ended')return '';
   if(SV.mode!=='active')return 'Saving is paused, so this life cannot be left safely. Reload the page first.';
@@ -5023,7 +5020,7 @@ const POSTERS_CITY=[['#f2b705','#1b1b1b','KANELBULLE','Färskt varje morgon','Ba
   // ---------- one proximity prompt at a time (outside at the entrances, and everywhere inside) ----------
   const PRM={cur:null,key:'',dis:new Set(),el:$('csPrompt')};
   const pv=f=>typeof f==='function'?f():f;
-  function promptFor(list,x,y,z){if(CS.auto||$('modalRoot').innerHTML||CUT.on||(JR&&JR.view!=='in')){promptSet(null);return}
+  function promptFor(list,x,y,z){if(CS.auto||$('modalRoot').innerHTML||CUT.on){promptSet(null);return}
     let best=null,bd=1e9;for(const s of list){const d=Math.hypot(s.x-x,s.z-z)+(y!==undefined&&s.y!==undefined?Math.abs(s.y-y)*4:0);
       if(d>s.r){if(d>s.r*1.5+0.3)PRM.dis.delete(s.id);continue}if(PRM.dis.has(s.id)||(s.ok&&!s.ok()))continue;if(d<bd){bd=d;best=s}}
     promptSet(best)}
@@ -5034,7 +5031,7 @@ const POSTERS_CITY=[['#f2b705','#1b1b1b','KANELBULLE','Färskt varje morgon','Ba
     el.style.display='grid';el.querySelector('.y').onclick=()=>promptAnswer(1);el.querySelector('.n').onclick=()=>promptAnswer(0);el.querySelectorAll('.x').forEach(b=>b.onclick=()=>promptAnswer(2,+b.dataset.i));csLineFit()}
   function promptAnswer(a,i){const s=PRM.cur;if(!s)return;const ex=pv(s.extra)||[];PRM.dis.add(s.id);promptSet(null);audInit();if(a===1)s.yes();else if(a===2&&ex[i])ex[i].fn();else if(s.no)s.no()}
   addEventListener('keydown',e=>{const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return;const k=e.key.toLowerCase();
-    if(JR&&JR.view==='ext'&&(k==='escape'||k===' '||k==='enter')){e.preventDefault();jrCineEnd();return}
+    
     if(IN.on&&IN.near&&k==='e'&&!$('modalRoot').innerHTML&&!PRM.cur){e.preventDefault();IN.near.fn();return}
     if($('modalRoot').innerHTML||!PRM.cur)return;if(k==='e'||k==='enter'||k==='y'){e.preventDefault();promptAnswer(1)}else if(k==='escape'||k==='n')promptAnswer(0)});
 
@@ -5087,8 +5084,6 @@ const POSTERS_CITY=[['#f2b705','#1b1b1b','KANELBULLE','Färskt varje morgon','Ba
   const hsh=(a,b,c)=>{let h=Math.imul(a|0,73856093)^Math.imul(b|0,19349663)^Math.imul(c|0,83492791);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296};
   function ptDep(k,n){const P=PTT[k],m=P.base+10*n,late=hsh(S.day,n,k==='S'?11:22)<0.12?2+Math.floor(hsh(n,S.day,7)*3):0,[ref,to]=P.lines[n%3];return {k,n,sched:m,dep:m+late,arr:m+late-2,late,ref,to,track:P.track}}
   function ptNext(k,from,cnt){const out=[];for(let n=Math.max(30,Math.floor((from-PTT[k].base)/10)-1);out.length<cnt&&n<144;n++){const d=ptDep(k,n);if(d.sched>1435)break;if(d.dep+0.9>=from)out.push(d)}return out}
-  function ptAt(k,c){for(const d of ptNext(k,c-5,2))if(c>=d.arr-0.9&&c<=d.dep+0.9)return d;return null}
-  function ptDoor(d,c){if(c<d.arr+0.12||c>d.dep-0.2)return 0;return Math.min(1,(c-d.arr-0.12)/0.08,(d.dep-0.2-c)/0.08)}
   const ptBoth=(c,cnt)=>[...ptNext('S',c,cnt),...ptNext('N',c,cnt)].sort((a,b)=>a.dep-b.dep).slice(0,cnt);
   const MLT=[['Arlanda Express','Arlanda C',[5,20,35,50],1,'1|2'],['SJ Snabbtåg','Göteborg C',[10],1,'13'],['SJ Regional','Uppsala C',[8,38],1,'15'],['Mälartåg','Västerås C',[30],1,'11'],['SJ Snabbtåg','Malmö C',[21],2,'17'],
     ['Mälartåg','Eskilstuna C',[48],1,'10'],['SJ Snabbtåg','Sundsvall C',[12],2,'12'],['SJ Regional','Karlstad C',[25],2,'14'],['Mälartåg','Örebro C',[43],1,'16'],['SJ Snabbtåg','Oslo S',[40],4,'18']];
@@ -5106,22 +5101,6 @@ const POSTERS_CITY=[['#f2b705','#1b1b1b','KANELBULLE','Färskt varje morgon','Ba
   const mlRow=d=>[hmm(d.m),{t:d.to,c:'#fff'},d.tr,d.op,d.can?{t:'Inställt',c:'#ff6b5b'}:d.late?{t:'Ny tid '+hmm(d.m+d.late),c:'#ffcf33'}:''];
 
   // ---------- the station itself ----------
-  const CARM=17.85,HALF=CARM*3,DOORZ=4.6,IW=1.45,IH=2.32,CL=CARM*CM,zcOf=k=>HALF-CARM*(k+0.5);
-  const DOORS=[];for(let k=0;k<6;k++)for(const s of [-1,1])DOORS.push(zcOf(k)+s*DOORZ);DOORS.sort((a,b)=>a-b);
-  const trainGlass=cGlass(0x1e2b36,0.55);
-  // X60 seen from outside (pendeltåg: 6 articulated cars, 107 m, 3.26 m wide, two doors a side per car), local y 0 = rail top, front towards +z
-  function x60Ext(){const g=new THREE.Group(),K=ckit(),W=1.63,BODY=0xd9dde1,BLUE=0x2f6db5,leaves=[];
-    for(let k=0;k<6;k++){const zc=zcOf(k),z0=zc-8.86,z1=zc+8.86,dz=[zc-DOORZ,zc+DOORZ];
-      K.box(-W,W,0.42,0.78,z0,z1,0x2a2e33);K.box(-W*0.92,W*0.92,3.62,3.98,z0,z1,0xc2c7cc);K.box(-W+0.08,W-0.08,0.78,3.62,z0+0.1,z1-0.1,cGlow(0xdfe4e8));
-      for(const sx of [-1,1]){const xa=sx>0?W-0.06:-W,xb=sx>0?W:-W+0.06;const segs=[[z0,dz[0]-0.7],[dz[0]+0.7,dz[1]-0.7],[dz[1]+0.7,z1]];
-        for(const [a,b] of segs){K.box(xa,xb,0.78,1.72,a,b,BODY);K.box(xa,xb,2.74,3.62,a,b,BODY);K.box(xa-0.006,xb+0.006,1.42,1.56,a,b,BLUE);const n=Math.max(1,Math.round((b-a)/2));for(let i=0;i<=n;i++){const z=a+(b-a)*i/n;K.box(xa,xb,1.72,2.74,z-0.14,z+0.14,BODY)}
-          K.box(sx>0?W-0.03:-W,sx>0?W:-W+0.03,1.72,2.74,a,b,trainGlass)}
-        for(const z of dz){K.box(xa,xb,2.86,3.62,z-0.7,z+0.7,BODY);for(const s of [-1,1]){const m=new THREE.Mesh(new THREE.BoxGeometry(0.06,2.08,0.68),cM(BLUE));m.position.set(sx*(W-0.01),1.82,z+s*0.34);g.add(m);if(sx<0)leaves.push({m,s,z:z+s*0.34})}}}
-      if(k<5)K.box(-1.25,1.25,0.8,3.4,z0-0.2,z0+0.05,0x24282c)}
-    for(const s of [1,-1]){const ze=s*HALF,o=(a,b)=>s>0?[ze+a,ze+b]:[ze-b,ze-a];K.box(-W*0.96,W*0.96,0.42,3.7,...o(0,1.3),BODY);K.box(-W*0.9,W*0.9,0.42,1.45,...o(1.25,1.35),0x15191d);K.box(-W*0.82,W*0.82,2.05,3.25,...o(1.29,1.33),0x15191d);
-      for(const x of [-0.95,0.95])K.box(x-0.16,x+0.16,1.05,1.2,...o(1.35,1.37),cGlow(s>0?0xfff6d8:0xd8263a))}
-    for(const k of [1,4])K.box(-0.5,0.5,3.98,4.4,zcOf(k)-1,zcOf(k)+1,0x2a2f33);
-    K.into(g);return {g,leaves}}
   function csEsc(B,K,x,zTop,yTop,zBot,yBot,up,id,toName){const sg=Math.sign(zBot-zTop),L=Math.hypot(zBot-zTop,yBot-yTop);
     K.slope(x-0.78,x+0.78,zTop,yTop-0.02,zBot,yBot-0.02,1.1,0x868e95);
     const tex=B.stepTex.clone();tex.needsUpdate=true;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(1,L/0.4);const m=new THREE.MeshLambertMaterial({map:tex});
@@ -5147,7 +5126,7 @@ const POSTERS_CITY=[['#f2b705','#1b1b1b','KANELBULLE','Färskt varje morgon','Ba
   // Huvudentré on Vasagatan opens into a vestibule (Forex, SL-Center, O'Learys) and then the long hall with Ringen just inside; escalators down
   // by the waiting area and by Lindex; the north part with food islands, Spår 3–8 and the corridor to Cityterminalen and Arlanda Express;
   // Nedre hallen runs east under Vasagatan to the SL gates for pendeltåg (Stockholm City, deep below) and tunnelbana, with an entrance from Centralplan
-  const PX=50,PZ=62;// where the Stockholm City platform lies: under Vasagatan, along the street
+  const PX=50;// the SL area behind the gates (the pendeltåg prompt stands here): under Vasagatan
   function csBuild(){const sc=new THREE.Scene();sc.background=new THREE.Color(0x0e1216);
     const hemi=new THREE.HemisphereLight(0xfff4e2,0x5d564c,0.9),dl=new THREE.DirectionalLight(0xffffff,0.35);dl.position.set(0.4,1,0.3);sc.add(hemi,dl,new THREE.AmbientLight(0xffffff,0.18));
     const K=ckit(),B={sc,hemi,reg:[],blk:{},spots:[],esc:[],elev:[],gates:[],seats:[],trains:{},npcs:[],dayMats:[],boards:{}};
@@ -5170,8 +5149,7 @@ const POSTERS_CITY=[['#f2b705','#1b1b1b','KANELBULLE','Färskt varje morgon','Ba
       S10=R('hall','Mot spår 10',-50,-38.8,-9.1,0.6,0,4.5),S38=R('hall','Mot spår 3–8',-43.5,-38.8,-100.3,-93,0,4.5);
     const LY=-6,L1=R('lower','Nedre hallen',-54.3,38.6,2.6,14.1,LY,5.35),L2=R('lower','Nedre hallen',-36.2,-14.2,14.1,25.1,LY,5.35),L3=R('lower','Nedre hallen',-38.7,-21.1,-51.2,2.6,LY,5.35),
       L4=R('lower','Nedre hallen · toaletter',-21.1,-15.85,-58,-28.2,LY,5.35),L5=R('lower','Entré Centralplan',33.7,38.6,14.1,25.5,LY,5.35);
-    const SH=R('slhall','SL · Stockholm City / T-Centralen',40.9,62.2,-15,22,LY,5.35),PY=-26,RY=-26.76;
-    R('plat','Stockholm City · spår 1–2',PX-5.4,PX+5.4,PZ-125,PZ+125,PY,16,{cam:[PX-11.6,PX+11.6,-25.6,-10,PZ-126.5,PZ+126.5]});
+    const SH=R('slhall','SL · Stockholm City / T-Centralen',40.9,62.2,-15,22,LY,5.35);
     const mainR=[H1,V,H3,H4,NX,S10,S38],lowR=[L1,L2,L3,L4,L5];
     // ----- walls round every floor, open where floors meet; door gaps listed per edge -----
     const GAPS=[];const gap=(axis,c,a,b,y0,y1)=>GAPS.push({axis,c,a,b,y0,y1});
@@ -5194,7 +5172,7 @@ const POSTERS_CITY=[['#f2b705','#1b1b1b','KANELBULLE','Färskt varje morgon','Ba
     for(const r of lowR){K.box(r.x0,r.x1,LY-0.3,LY-0.01,r.z0,r.z1,0xcbc5ba);flat(r.x0,r.x1,r.z0,r.z1,LY,B.terrM,1.8,1);flat(r.x0,r.x1,r.z0,r.z1,-0.66,B.ceilM,1.2,-1)}
     for(const r of [H3,H4,V,NX])for(let x=r.x0+2;x<r.x1-1;x+=6)K.box(x-0.15,x+0.15,r.h-0.04,r.h,r.z0+0.5,r.z1-0.5,cGlow(0xf8f4ea));
     for(const z of [6,10.5])K.box(-54,38.4,-0.7,-0.68,z-0.08,z+0.08,cGlow(0xf8f6ee));for(const x of [-34,-25])K.box(x-0.08,x+0.08,-0.7,-0.68,-50,2.4,cGlow(0xf8f6ee));
-    K.box(SH.x0,SH.x1,LY-0.3,LY,SH.z0,-4,0xcfc9bf);K.box(SH.x0,47.4,LY-0.3,LY,-4,1.5,0xcfc9bf);K.box(52.6,SH.x1,LY-0.3,LY,-4,1.5,0xcfc9bf);K.box(SH.x0,SH.x1,LY-0.3,LY,1.5,SH.z1,0xcfc9bf);
+    K.box(SH.x0,SH.x1,LY-0.3,LY,SH.z0,SH.z1,0xcfc9bf);
     K.box(SH.x0,SH.x1,-0.65,-0.35,SH.z0,SH.z1,0xe7e2d8);for(const x of [45,58])K.box(x-0.2,x+0.2,-0.7,-0.66,SH.z0+1,SH.z1-1,cGlow(0xf8f6ee));
     // ----- Centralhallen: wooden coffered ceiling, chandeliers, the 1927 landscape paintings, arched windows -----
     const WALL=0xe8dcc2,STONE=0xb39d79,BEAM=0x51331c,mx=(H1.x0+H1.x1)/2;
@@ -5321,30 +5299,13 @@ const POSTERS_CITY=[['#f2b705','#1b1b1b','KANELBULLE','Färskt varje morgon','Ba
         spot('gout'+i,41.6,LY,gz,1.2,'Go out through the gates?','To Nedre hallen and Stockholm Central',()=>csGatePass(G,-1))});
       K.box(x0,x1,LY,LY+1.05,a,14.1,0xb8bfc6);const gp=new THREE.Mesh(new THREE.BoxGeometry(0.04,4.2,11.5),cGlass(0xa8c7d6,0.14));gp.position.set((x0+x1)/2,-2.85,8.35);sc.add(gp);K.box(x0,x1,-4.7,-0.65,2.3,2.6,0xe2e0db);K.box(x0,x1,-4.7,-0.65,14.1,14.4,0xe2e0db);K.box(x0,x1,-0.95,-0.65,2.6,14.1,0xe2e0db);
       csign(sc,6,0.8,['Utgång · Exit · Stockholm Central'],40.75,-3.6,8.35,Math.PI/2,{center:1});csign(sc,8,1,['Pendeltåg · Stockholm City','Tunnelbana · T-Centralen'],38.65,-3.6,8.35,-Math.PI/2,{icons:['J','T']})}
-    // ===== the SL area behind the gates (y −6): escalators down to Stockholm City, the way to T-Centralen =====
-    for(const s of [-1,1])K.box(s>0?52.6:47.25,s>0?52.75:47.4,LY,LY+1.05,-4,1.5,B.escGlass);K.box(47.25,52.75,LY,LY+1.05,1.5,1.65,B.escGlass);
-    csign(sc,7,1,['Pendeltåg · Stockholm City','Spår 1 Södertälje · Nynäshamn   Spår 2 Märsta · Uppsala · Bålsta'],PX,LY+3.7,-5,0,{icons:['J'],back:1});
-    csEsc(B,K,PX-1.4,-4,LY,30.64,PY,false,'escCityDown','Stockholm City platform');csEsc(B,K,PX+1.4,-4,LY,30.64,PY,true,'escCityUp','SL hall and gates');
-    csElev(B,K,'elB',53,55.6,-12.6,-10,[{y:LY,reg:'slhall',name:'Biljetthall (plan −1)'},{y:PY,reg:'plat',name:'Plattform (spår 1–2)'}]);blk('slhall',47.25,52.75,-4.2,1.65);
+    // ===== the SL area behind the gates (y −6): the way to the pendeltåg and to T-Centralen =====
+    // the built Stockholm City platform and the escalators and elevator down to it were removed (owner, 2026-12-24); see .agent/tasks/travel-portals.md
+    csign(sc,7,1,['Pendeltåg · Stockholm City'],PX,LY+3.7,-5,0,{icons:['J'],back:1});
+    spot('pendel',PX,LY,-6,1.8,'Go to the pendeltåg platforms?','Stockholm City · you continue your trip in the city',()=>csToPendel());
     {gap('x',SH.x1,0,6,0,3);K.box(SH.x1,70,LY-0.02,LY+0.003,0,6,0x9fa7ad);K.box(SH.x1,70,LY+3,LY+3.3,0,6,0xdfe3e6);K.box(SH.x1,70,LY,LY+3,-0.3,0,0x2f6db5);K.box(SH.x1,70,LY,LY+3,6,6.3,0x2f6db5);cpl(sc,6,3,cGlow(0x0e2a4a),69.9,LY+1.5,3,-Math.PI/2);
       csign(sc,5.4,1,['Tunnelbana · T-Centralen','Blå 10 11 · Röd 13 14 · Grön 17 18 19'],SH.x1-0.05,LY+3.6,3,-Math.PI/2,{icons:['T']});spot('tbana',60.8,LY,3,1.7,'Go to the tunnelbana platforms?','T-Centralen · you continue your trip in the city',()=>csToMetro())}
     walls(mainR,WALL,null);walls(lowR,0xe2e0db,null);walls([SH],0xdfe3e6,null);for(const r of [H1])walls([r],WALL,STONE);
-    // ===== Stockholm City platform (y −26), island platform between track 1 (southbound, east) and track 2 (northbound, west) =====
-    K.box(PX-5.8,PX+5.8,RY-0.3,PY,PZ-127,PZ+127,0xcac6bd);for(const s of [-1,1])K.box(PX+(s>0?5.2:-5.5),PX+(s>0?5.5:-5.2),PY,PY+0.004,PZ-127,PZ+127,0xe9c74a);
-    for(const sx of [-1,1]){K.box(PX+(sx>0?5.8:-12.1),PX+(sx>0?12.1:-5.8),RY-0.4,RY-0.15,PZ-127,PZ+127,0x55585b);for(const o of [-0.7175,0.7175]){const x=PX+sx*7.45+o;K.box(x-0.04,x+0.04,RY-0.15,RY,PZ-127,PZ+127,0x9aa1a8)}K.box(PX+(sx>0?11.8:-12.1),PX+(sx>0?12.1:-11.8),RY-0.4,-19,PZ-127,PZ+127,0xd9dcde);
-      for(let z=-108;z<=108;z+=24)csign(sc,5,0.9,['Stockholm City'],PX+sx*11.75,-22.4,PZ+z,sx>0?-Math.PI/2:Math.PI/2,{icons:['J']});
-      for(const z of [-100,-20,60,100])csign(sc,4.4,0.55,[sx>0?'Spår 1 · Mot Södertälje C · Nynäshamn':'Spår 2 · Mot Märsta · Uppsala C · Bålsta'],PX+sx*5.0,-23.0,PZ+z,sx>0?-Math.PI/2:Math.PI/2,{bg:'#0b3a6e'});
-      let a=-127;for(const z of [...DOORS,200]){const b=Math.min(z-0.85,127);if(b>a+0.05){const gm=new THREE.Mesh(new THREE.BoxGeometry(0.03,2.3,b-a),B.escGlass);gm.position.set(PX+sx*5.78,PY+1.15,PZ+(a+b)/2);sc.add(gm);const xg=PX+sx*5.78;K.box(xg-0.04,xg+0.04,PY,PY+2.4,PZ+a-0.04,PZ+a+0.04,0x5e666e);K.box(xg-0.04,xg+0.04,PY,PY+2.4,PZ+b-0.04,PZ+b+0.04,0x5e666e);K.box(xg-0.05,xg+0.05,PY+2.3,PY+2.42,PZ+a,PZ+b,0x5e666e)}a=z+0.85}}
-    {const v=new THREE.CylinderGeometry(12.1,12.1,254,40,1,true,Math.PI/2,Math.PI);v.rotateX(Math.PI/2);v.translate(PX,-19,PZ);K.put(new THREE.MeshLambertMaterial({color:0xd5d9dc,side:THREE.BackSide}),v)}
-    for(const x of [-4.5,4.5])K.box(PX+x-0.15,PX+x+0.15,-12.05,-11.95,PZ-125,PZ+125,cGlow(0xf7f4ea));for(const x of [-9.5,9.5])K.box(PX+x-0.1,PX+x+0.1,-17.1,-17.0,PZ-125,PZ+125,cGlow(0xf1efe6));
-    for(const s of [-1,1]){const ze=PZ+s*127,za=s>0?ze:ze-0.6,zb=s>0?ze+0.6:ze;for(const [a,b] of [[-12.1,-9.0],[-5.9,5.9],[9.0,12.1]])K.box(PX+a,PX+b,RY-0.4,-6.9,za,zb,0xd2d6d9);for(const [a,b] of [[-9,-5.9],[5.9,9]])K.box(PX+a,PX+b,-21.6,-6.9,za,zb,0xd2d6d9);
-      const tm=new THREE.MeshBasicMaterial({color:0x040506,side:THREE.BackSide});for(const sx of [-1,1]){const g=new THREE.BoxGeometry(3.1,5.6,220);g.translate(PX+sx*7.45,RY+2.4,PZ+s*(127+110));K.put(tm,g)}}
-    {const za=2.5,ya=LY-(za+4)*20/34.64;K.slope(PX-2.9,PX+2.9,za,ya+3.2,30.64,PY+3.6,0.3,0xc4c9ce,true);for(const s of [-1,1])K.slope(PX+(s>0?2.75:-2.9),PX+(s>0?2.9:-2.75),za,ya,30.64,PY,3.6,0xc9ced2,true)}
-    blk('plat',PX-2.9,PX+2.9,-4,29.9);
-    for(const z of [-104,-84,76,96]){const zz=PZ+z;K.box(PX-1.4,PX+1.4,PY,PY+0.45,zz-0.28,zz+0.28,0x6b5137);K.box(PX-1.4,PX+1.4,PY+0.45,PY+0.95,zz+0.2,zz+0.3,0x5a4430);blk('plat',PX-1.4,PX+1.4,zz-0.28,zz+0.3);for(let x=-1.1;x<=1.15;x+=0.62)seatAt(PX+x,zz-0.05,Math.PI,PY);spot('pb'+z,PX,PY,zz-1.2,1.6,'Sit down on the bench?','Wait for your train',()=>csSitNear(PX,zz,2,PY))}
-    B.boards.plat=ccnv(1024,320);{const m=new THREE.MeshBasicMaterial({map:B.boards.plat.t});for(const z of [-92,-10,40,88]){const zz=PZ+z;cpl(sc,3.4,1.06,m,PX,-22.9,zz,0);cpl(sc,3.4,1.06,m,PX,-22.9,zz,Math.PI);K.box(PX-0.03,PX+0.03,-22.4,-12,zz-0.03,zz+0.03,0x5e666e);spot('ps'+z,PX,PY,zz+1.8,2.2,'Read the platform display?','Next trains from Stockholm City',()=>csBoardModal('pt'))}}
-    for(const k of ['S','N']){const t=x60Ext();t.g.position.set(PX+(k==='S'?7.45:-7.45),RY,PZ);t.g.rotation.y=k==='S'?0:Math.PI;t.g.visible=false;sc.add(t.g);B.trains[k]={...t,d:null,f:0,lastF:0,ann:-1}}
-    for(const z of DOORS)for(const k of ['S','N']){const sx=k==='S'?1:-1;spot('board'+k+z,PX+sx*4.9,PY,PZ+z,1.3,'Board train?',()=>{const d=B.trains[k].d;return d?`Pendeltåg ${d.ref} to ${d.to} · spår ${d.track} · departs ${hmm(d.dep)}`:''},()=>csBoard(k,z),{ok:()=>B.trains[k].f>0.95})}
     // exits and their prompts
     for(const d of CS_DOORS)spot('x'+d.id,d.ex[0],d.ex[1],d.ex[2],1.6,d.id==='ct'?'Go up to Cityterminalen?':'Exit the station?',d.name,()=>csExit(d));
     K.into(sc);
@@ -5380,8 +5341,7 @@ const POSTERS_CITY=[['#f2b705','#1b1b1b','KANELBULLE','Färskt varje morgon','Ba
     for(let i=0;i<(lo?4:8);i++){const [x,y,z]=rnd('lower');add(x,y,z,0,{kind:'walk',area:'lower'})}
     for(let i=0;i<3;i++){const [x,y,z]=rnd('slhall');add(x,y,z,0,{kind:'walk',area:'slhall'})}
     const free=B.seats.filter(s=>s.y===0&&s.z>27);for(let i=0;i<(lo?3:6)&&free.length;i++){const s=free.splice(Math.floor(Math.random()*free.length),1)[0];s.used=1;const n=add(s.x,0,s.z,s.yaw,{kind:'seat'});npcSit(n.g,s.x,s.y,s.z,s.yaw)}
-    for(let i=0;i<(lo?6:10);i++){const k=i%2?'N':'S';const n=add(PX,-26,PZ,0,{kind:'plat',k});csPlatSpot(n)}}
-  function csPlatSpot(n){const sx=n.k==='S'?1:-1;let z;do{z=-110+Math.random()*220}while(z>-76&&z<-30);n.g.position.set(PX+sx*(3.2+Math.random()*1.4),-26,PZ+z);n.g.rotation.y=sx>0?Math.PI/2:-Math.PI/2;n.g.visible=true;n.state='wait';n.path=[]}
+  }
   // walk straight across the floors of one area, or by way of the middle of the floor you are on and the one you are going to
   const csIn=(area,x,z)=>CS.B.reg.some(r=>r.id===area&&x>=r.x0+0.3&&x<=r.x1-0.3&&z>=r.z0+0.3&&z<=r.z1-0.3)&&!csHit(area,x,z,0.45);
   function csClear(area,a,b){const L=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(L/0.6);for(let i=1;i<=n;i++){const x=a.x+(b.x-a.x)*i/n,z=a.z+(b.z-a.z)*i/n;if(!csIn(area,x,z)&&!CS.B.reg.some(r=>r.id===area&&x>=r.x0-0.05&&x<=r.x1+0.05&&z>=r.z0-0.05&&z<=r.z1+0.05&&!csHit(area,x,z,0.45)))return false}return true}
@@ -5391,17 +5351,10 @@ const POSTERS_CITY=[['#f2b705','#1b1b1b','KANELBULLE','Färskt varje morgon','Ba
   function csNpcTick(dt,c){const B=CS.B,ay=av.position.y,ax=av.position.x,az=av.position.z;
     for(const n of B.npcs){const g=n.g,p=g.position;if(!g.visible&&n.state!=='gone')continue;
       if(n.kind==='walk'){if(!n.path.length){n.wait-=dt;if(n.wait<=0){csWander(n);n.wait=1+Math.random()*4}}}
-      else if(n.kind==='plat'){const T=B.trains[n.k];if(n.state==='wait'&&T.f>0.95&&T.d&&n.done!==T.d.n){n.done=T.d.n;if(Math.random()<0.8){const z=PZ+DOORS.reduce((a,b)=>Math.abs(PZ+b-p.z)<Math.abs(PZ+a-p.z)?b:a);n.path=[{x:PX+(n.k==='S'?1:-1)*5.3,z}];n.state='board'}}
-        else if(n.state==='board'&&!n.path.length){g.visible=false;n.state='gone';n.back=20+Math.random()*30}
-        else if(n.state==='gone'){n.back-=dt;if(n.back<=0&&!(T.f>0))csPlatSpot(n)}
-        else if(n.state==='alight'&&!n.path.length){g.visible=false;n.state='gone';n.back=15+Math.random()*20}}
       if(n.path.length){const q=n.path[0],dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz),st=n.sp*dt;if(d<=st){p.x=q.x;p.z=q.z;n.path.shift()}else{p.x+=dx/d*st;p.z+=dz/d*st;let dr=Math.atan2(dx,dz)-g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));g.rotation.y+=dr*Math.min(1,dt*8)}cAnim(g,'Walk')}
       else if(n.kind!=='seat')cAnim(g,'Idle');
       if(!g.userData.static&&Math.abs(p.y-ay)<5&&Math.hypot(p.x-ax,p.z-az)<45)g.userData.mx.update(dt)}
-    // people step off when the doors open and head for the escalator
-    for(const k of ['S','N']){const T=B.trains[k];if(T.f>0.95&&T.d&&T.alit!==T.d.n){T.alit=T.d.n;let n2=0;for(const n of B.npcs){if(n.kind!=='plat'||n.state!=='gone'||n2>=4)continue;n2++;const sx=k==='S'?1:-1,z=DOORS[Math.floor(Math.random()*DOORS.length)];
-        n.g.position.set(PX+sx*5.3,-26,PZ+z);n.g.visible=true;n.state='alight';n.path=(z<-30?[]:[{x:PX+sx*3.8,z:PZ+z-1}]).concat([{x:PX+sx*3.8,z:PZ-28.5},{x:PX+1.4,z:PZ-29.6}])}}}}
-
+  }
   // ---------- inside the station: arriving, walking, escalators, elevators, gates, sitting ----------
   let csSaved=null;
   const AV_M=1.74/2.95;// the player is ~2.95 units tall at scale 1 (the model already carries their height): 1.74 m in the station
@@ -5427,9 +5380,6 @@ const POSTERS_CITY=[['#f2b705','#1b1b1b','KANELBULLE','Färskt varje morgon','Ba
   // the player's own seated pose: legs bent, body lowered by the same share of its height as the passengers
   function avSit(on){if(!avModel)return;const inst=avModel.children[0];if(on&&sitPose(inst,true)){avModel.position.y=-SIT.drop*1.74/av.scale.y;avModel.position.z=-0.06*1.74/av.scale.y}else if(!on){sitPose(inst,false);avModel.position.y=0;avModel.position.z=0}}
   function csStand(quiet){const s=CS.sit;if(!s)return;s.used=0;CS.sit=null;avSit(false);av.position.set(s.x+Math.sin(s.yaw)*0.6,s.y,s.z+Math.cos(s.yaw)*0.6);if(CS.mode==='station')CS.reg=csWhere(av.position.x,av.position.z,s.y,null)||CS.reg;if(!quiet)csHudSync(true)}
-  function csSkipWait(){const c=csClk(),z=csZone(),list=['S','N'].map(k=>ptNext(k,c,2).find(d=>d.arr>c+0.3)).filter(Boolean).sort((a,b)=>a.arr-b.arr),d=list[0];
-    if(!d){toast('No more pendeltåg tonight. The first train leaves at 05:01.');return}const to=d.arr-(z==='plat'?0.95:0.1);if(to<=c+0.2){toast('The next train is almost here');return}
-    fadeDo(()=>{CS.pend+=to-c;csLine(`Waited until ${hmm(to)} · next: J${d.ref} ${d.to} from spår ${d.track} at ${hmm(d.dep)}`,6)})}
   function csAuto(dt){const A=CS.auto,p=av.position;
     if(A.type==='path'){const q=A.pts[A.i],d=q.clone().sub(p),L=d.length(),st=A.sp*dt;if(L<=st){p.copy(q);A.i++;if(A.i>=A.pts.length){CS.auto=null;CS.reg=csWhere(p.x,p.z,p.y,null);csLine('You are now at '+A.toName,3)}}else{p.addScaledVector(d,st/L);if(Math.abs(d.x)+Math.abs(d.z)>1e-3)av.rotation.y=Math.atan2(d.x,d.z)}return A.i===1||A.i===A.pts.length-1}
     if(A.type==='gate'){const G=A.G;if(A.ph==='open'){G.want=1;if(G.open>0.97)A.ph='walk'}else if(A.ph==='walk'){if(!A.pts)A.pts=[{x:A.xA,z:G.z},{x:A.xB,z:G.z}];const q=A.pts[0],dx=q.x-p.x,dz=q.z-p.z,L=Math.hypot(dx,dz),st=2.2*dt;
@@ -5445,12 +5395,12 @@ const POSTERS_CITY=[['#f2b705','#1b1b1b','KANELBULLE','Färskt varje morgon','Ba
   // the guide: a glowing ring on the floor at the next step (escalator, gates, or the place itself) and a line saying what to do
   const CSG={slc:['SL-Center (tickets)','hall',-0.3,0,7.6],slm2:['SL ticket machines by the gates','lower',36.45,-6,4.1],fx:['Forex (currency exchange)','hall',-7.4,0,7.6],info:['Turistinformation','hall',-29.7,0,-8.3],
     board:['Departure board','hall',-33.2,0,-4.25],cafe:['Espresso House','hall',-17.35,0,-11.2],kiosk:['Pressbyrån','hall',-37.3,0,-18.5],food:["McDonald's",'hall',-27.3,0,46.5],wait:['Waiting area (väntsal)','hall',-27.3,0,27.2],
-    coop:['Coop (groceries)','lower',-25.2,-6,23.6],wc:['Toilets (bemannade)','lower',-17.35,-6,-37],gates:['SL gates · pendeltåg and tunnelbana','lower',37.95,-6,8.3],plat:['Pendeltåg platform · Stockholm City','plat',PX+4.2,-26,PZ+10],
+    coop:['Coop (groceries)','lower',-25.2,-6,23.6],wc:['Toilets (bemannade)','lower',-17.35,-6,-37],gates:['SL gates · pendeltåg and tunnelbana','lower',37.95,-6,8.3],
     tbana:['Tunnelbana · T-Centralen','slhall',60.8,-6,3],tracks:['Spår 10 · regional and long-distance trains','hall',-48.7,0,-4.25],ax:['Arlanda Express · spår 1–2','hall',-24.3,0,-131.7],ct:['Cityterminalen (buses)','hall',-29.2,0,-128.5],
     exit:['Huvudentré · Vasagatan','hall',12.3,0,0],exitcp:['Entré Centralplan','lower',36.2,-6,24.3]};
-  const ZORD=['hall','lower','slhall','plat'],CONN={'hall>lower':[[-29.4,0,25.75,'Take the escalator down by the waiting area'],[-29.4,0,-48.5,'Take the escalator down by Lindex'],[-17.05,0,-56.1,'Take the elevator by Kjell & Company']],
+  const ZORD=['hall','lower','slhall'],CONN={'hall>lower':[[-29.4,0,25.75,'Take the escalator down by the waiting area'],[-29.4,0,-48.5,'Take the escalator down by Lindex'],[-17.05,0,-56.1,'Take the elevator by Kjell & Company']],
     'lower>hall':[[-26.2,-6,11.35,'Take the escalator up by Coop'],[-26.2,-6,-34.1,'Take the escalator up by the lockers'],[-17.05,-6,-56.1,'Take the elevator']],'lower>slhall':[[37.95,-6,8.3,'Go through the SL gates at the east end (ticket needed)']],
-    'slhall>lower':[[41.6,-6,8.3,'Go out through the SL gates']],'slhall>plat':[[PX-1.4,-6,-6,'Take the escalator down to the platform']],'plat>slhall':[[PX+1.4,-26,32.64,'Take the escalator up']]};
+    'slhall>lower':[[41.6,-6,8.3,'Go out through the SL gates']]};
   function csGuideTo(id){CS.guide=id;csLine('',0);csHudSync(true)}
   function csGuideOff(){CS.guide=null;if(CS.B)CS.B.mark.visible=false}
   function csGuideTick(T){const B=CS.B;if(!CS.guide){B.mark.visible=false;return}const g=CSG[CS.guide],z=csZone(),zi=ZORD.indexOf(z),ti=ZORD.indexOf(g[1]);let tx=g[2],ty=g[3],tz=g[4],txt='Guide: '+g[0];
@@ -5498,19 +5448,15 @@ const POSTERS_CITY=[['#f2b705','#1b1b1b','KANELBULLE','Färskt varje morgon','Ba
             if(!r){nx=p.x+dir.x*st;nz=p.z;r=csWhere(nx,nz,p.y,CS.reg)}if(!r){nx=p.x;nz=p.z+dir.z*st;r=csWhere(nx,nz,p.y,CS.reg)}
             if(!r)break;p.set(nx,csReg(r,nx,nz),nz);CS.reg=r;moving=true;spd=sp}let dr=Math.atan2(dir.x,dir.z)-av.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));av.rotation.y+=dr*(1-Math.exp(-dt*10))}}}
     csAnimAv(dt,moving,spd);
-    // trains at the platform, doors, gates, elevators, escalator steps, boards, daylight at the doors
-    for(const k of ['S','N']){const Tn=B.trains[k],d=ptAt(k,c);Tn.d=d;if(!d){Tn.g.visible=false;Tn.f=0;Tn.spd=0;continue}Tn.g.visible=true;const dir=k==='S'?1:-1;let off=0,v=0;
-      if(c<d.arr){const s=(d.arr-c)/0.9;off=-170*s*s;v=2*170*s/0.9/60*CRATE}else if(c>d.dep){const s=(c-d.dep)/0.9;off=170*s*s;v=2*170*s/0.9/60*CRATE}Tn.g.position.z=PZ+dir*off;Tn.spd=v;
-      const f=ptDoor(d,c);if(Tn.f>0.98&&f<Tn.f&&csZone()==='plat')sfx.doors();Tn.f=f;for(const L of Tn.leaves){L.m.position.z=L.z+L.s*0.64*f;L.m.position.x=-1.62-0.05*Math.min(1,f*4)}
-      if(c>=d.arr-1.2&&Tn.ann!==d.n){Tn.ann=d.n;if(csZone()==='plat'||csZone()==='slhall'){sfx.chime();setTimeout(()=>say(`Pendeltåg ${d.ref} mot ${d.to}, spår ${d.track}.`),1700)}csLine(`Spår ${d.track}: pendeltåg ${d.ref} to ${d.to} arrives ${hmm(d.arr)}, departs ${hmm(d.dep)}`,7)}}
+    // gates, elevators, escalator steps, boards, daylight at the doors
     for(const G of B.gates){G.open+=(G.want-G.open)*Math.min(1,dt*7);for(const L of G.leaves)L.m.position.z=L.z+L.s*(G.w/2-0.02)*0.95*G.open;if(G.flash>0){G.flash-=dt;if(G.flash<=0)G.rd.material.color.setHex(0x2a7fd4)}}
     for(const E of B.elev)for(const D of E.doors){D.open+=Math.sign(D.want-D.open)*Math.min(Math.abs(D.want-D.open),dt*1.3);for(const L of D.leaves)L.m.position.z=L.z+L.s*D.lw*0.95*D.open}
     for(const e of B.esc)e.tex.offset.y=(e.tex.offset.y+(e.up?-1:1)*dt*0.5/0.4)%1;
     const mi=Math.floor(c);if(mi!==CS.lastMin){CS.lastMin=mi;csBoards(c);const h=c/60,sr=sunrise(),ss=sunset(),night=clamp(Math.max(sr-h,h-ss)+0.5,0,1),col=new THREE.Color(0xdfeaf2).lerp(new THREE.Color(0x26354a),night*0.85);for(const m of B.dayMats)m.color.copy(col)}
     csNpcTick(dt,c);csGuideTick(T);
     if(csLineT>0){csLineT-=dt;if(csLineT<=0)$('csLine').style.display='none'}
-    // sound: murmur in the halls, trains on the platform
-    const z=csZone();audSet('crowd',z==='plat'?0.03:0.06,z==='plat'?500:650);const tv=Math.max(B.trains.S.g.visible?B.trains.S.spd:0,B.trains.N.g.visible?B.trains.N.spd:0);audSet('rumble',z==='plat'?Math.min(0.5,tv*0.012):z==='slhall'?Math.min(0.15,tv*0.003):0,90+tv*2);audSet('wind',0);
+    // sound: murmur in the halls
+    audSet('crowd',0.06,650);audSet('rumble',0,90);audSet('wind',0);
     // prompts
     const list=B.spots;promptFor(list,p.x,p.y,p.z);
     // camera: third person, kept inside the hall you are in
@@ -5522,9 +5468,7 @@ const POSTERS_CITY=[['#f2b705','#1b1b1b','KANELBULLE','Färskt varje morgon','Ba
   function csAnimAv(dt,moving,spd){if(avMixer){if(CS.sit){avMixer.update(0);return}setAvState(moving?(spd>5?'Run':'Walk'):'Idle');if(avActs.Walk)avActs.Walk.timeScale=clamp(spd/2.6,0.7,1.5);if(avActs.Run)avActs.Run.timeScale=clamp(spd/6,0.8,1.3);avMixer.update(dt)}
     else animPerson(av,moving?spd*dt*CM:0,dt,moving,AV_S,spd>5)}
   function csBoards(c){const B=CS.B;boardDraw(B.boards.main,'Avgående tåg · Departures',[['Tid',0.02],['Till',0.13],['Spår',0.52],['Tåg',0.6],['Anmärkning',0.8]],mlDeps(c,9).map(mlRow),SIMN);
-    boardDraw(B.boards.pt,'Pendeltåg · Stockholm City',[['Tid',0.02],['Till',0.16],['Spår',0.66],['',0.76]],ptBoth(c,7).map(d=>ptRow(d,c)),SIMN);
-    boardDraw(B.boards.plat,'Stockholm City',[['Tid',0.02],['Till',0.17],['Spår',0.66],['',0.76]],ptBoth(c,3).map(d=>ptRow(d,c)),'Simulerad tidtabell')}
-  function csBoard(k,z){const T=CS.B.trains[k];if(!T.d||T.f<0.95){toast('The doors are closed');return}const dir=k==='S'?1:-1;jrStart(T.d,dir*z)}
+    boardDraw(B.boards.pt,'Pendeltåg · Stockholm City',[['Tid',0.02],['Till',0.16],['Spår',0.66],['',0.76]],ptBoth(c,7).map(d=>ptRow(d,c)),SIMN);}
 
   // ---------- menus: tickets, currency exchange, information, boards, long-distance trains, tunnelbana ----------
   const PDEST=[['Stockholm Odenplan','N',['40','41','43'],1],['Solna','N',['40','41'],2],['Ulriksdal','N',['40','41'],3],['Helenelund','N',['40','41'],4],['Sundbyberg','N',['43'],2],['Spånga','N',['43'],3],['Barkarby','N',['43'],4],
@@ -5584,217 +5528,19 @@ const POSTERS_CITY=[['#f2b705','#1b1b1b','KANELBULLE','Färskt varje morgon','Ba
       <div class="row2"><button class="btn" id="go">Open the train apps</button><button class="btn ghost" id="no">Close</button></div>`,m=>{m.querySelector('#no').onclick=closeModal;m.querySelector('#go').onclick=()=>{closeModal();openRailApp()}})}
   function csToMetro(){fadeDo(()=>{const B=CS.B;B.sc.remove(av);scene.add(av);av.scale.setScalar(CS.avS);ring.visible=true;if(CS.sit)csStand(true);csControls(false);CS.mode=null;CS.auto=null;csHudMode(null);csGuideOff();promptSet(null);['crowd','rumble','wind'].forEach(n=>audSet(n,0));csFlush(true);
     const f=freeSpot(0,0)||[0,0];placeAvatar(f[0],f[1],true);log('Walked through to T-Centralen.');save();render();setTimeout(()=>{toast('T-Centralen: pick where to go and the tunnelbana takes you there');openTravelPicker()},500)})}
+  function csToPendel(){fadeDo(()=>{const B=CS.B;B.sc.remove(av);scene.add(av);av.scale.setScalar(CS.avS);ring.visible=true;if(CS.sit)csStand(true);csControls(false);CS.mode=null;CS.auto=null;csHudMode(null);csGuideOff();promptSet(null);['crowd','rumble','wind'].forEach(n=>audSet(n,0));csFlush(true);
+    const f=freeSpot(0,0)||[0,0];placeAvatar(f[0],f[1],true);log('Went out to the pendeltåg at Stockholm City.');save();render();setTimeout(()=>{toast('Stockholm City: pick where to go and the pendeltåg takes you there');openTravelPicker()},500)})}
 
   // ---------- HUD ----------
-  function csHudMode(mode){const h=$('csHud');CS.hudMode=mode;document.body.classList.toggle('inside',!!mode);if(!mode){h.style.display='none';h.innerHTML='';$('csLine').style.display='none';$('csCine').style.display='none';return}
-    h.innerHTML=mode==='station'?`<b id="csT"></b><span class="chip" id="csClock"></span><span class="chip" id="csTix"></span><button id="csGuideB">Guide</button><button id="csWaitB">Skip wait</button><button id="csSitB">Stand up</button><button id="csSnd"></button>`
-      :`<b id="csT"></b><span class="chip" id="csClock"></span><span class="chip" id="csNext"></span><button id="jrNext">Next stop ▸▸</button><button id="jrGo" class="hi">Depart now</button><button id="jrOff" class="hi">Get off here</button><button id="jrSit">Sit down</button><button id="jrView" title="Camera: you in your seat, or your own eyes" aria-label="Switch camera view"></button><button id="jrCine"></button><button id="csSnd"></button>`;
+  function csHudMode(mode){const h=$('csHud');CS.hudMode=mode;document.body.classList.toggle('inside',!!mode);if(!mode){h.style.display='none';h.innerHTML='';$('csLine').style.display='none';return}
+    h.innerHTML=`<b id="csT"></b><span class="chip" id="csClock"></span><span class="chip" id="csTix"></span><button id="csGuideB">Guide</button><button id="csSitB">Stand up</button><button id="csSnd"></button>`;
     h.style.display='flex';const on=(id,f)=>{const b=h.querySelector('#'+id);if(b)b.onclick=()=>{audInit();f()}};
-    on('csGuideB',csGuideMenu);on('csWaitB',csSkipWait);on('csSitB',()=>csStand());on('csSnd',audToggle);on('jrNext',jrSkipNext);on('jrGo',jrSkipStop);on('jrOff',()=>jrAskOff());on('jrSit',()=>{if(CS.sit)jrStand();else jrSitNearest()});on('jrCine',()=>{CS.cine=!CS.cine;csHudSync(true)});on('jrView',()=>{if(!CS.sit||!JR)return;JR.cam=JR.cam==='eyes'?'you':'eyes';jrSeatView(CS.sit);csHudSync(true)});csHudSync(true)}
+    on('csGuideB',csGuideMenu);on('csSitB',()=>csStand());on('csSnd',audToggle);csHudSync(true)}
   function csHudSync(){const h=$('csHud');if(!CS.hudMode)return;const s=(id,t,show)=>{const e=h.querySelector('#'+id);if(!e)return;if(t!==undefined&&e.textContent!==t)e.textContent=t;if(show!==undefined)e.style.display=show?'':'none'};const c=csClk();
     s('csClock',hmm(c));s('csSnd',AUD.on?'🔊 Sound':'🔇 Sound');
     if(CS.hudMode==='station'){const z=csZone();s('csT',CS.reg?CS.reg.nm:'Stockholm Central');const t=csTicket(),e=h.querySelector('#csTix');if(e){e.textContent=t?'🎫 '+t.n+' · until '+t.until:'🎫 No SL ticket';e.className='chip '+(t?'ok':'bad')}
-      s('csWaitB',undefined,z==='plat'||!!CS.sit||z==='slhall');s('csSitB',undefined,!!CS.sit);s('csGuideB',CS.guide?'Guide ✓':'Guide')}
-    else if(JR){const st=JR.stops[JR.si],nx=JR.stops[JR.si+1];s('csT',`J${JR.d0.ref} → ${JR.d0.to}`);s('csNext',JR.phase==='run'?'Nästa: '+(nx?nx.disp:''):st.disp+(JR.final?' · end of the line here':JR.si===0?' · departs '+hmm(JR.depAt):''));
-      s('jrNext',undefined,JR.phase==='run'&&JR.view==='in');s('jrGo',JR.si===0?'Depart now':'Skip stop',JR.phase==='dwell'&&!JR.final&&JR.view==='in');s('jrOff',JR.si===0?'Get off (platform)':'Get off at '+st.disp,JR.phase==='dwell'&&JR.doors>0.95);s('jrSit',CS.sit?'Stand up':'Sit down');s('jrView',(JR.cam==='eyes'?'👁 Eyes':'🧍 You')+(innerWidth<520?'':' view'),!!CS.sit);s('jrCine',CS.cine?'🎬 Cinematics on':'🎬 Cinematics off')}}
-
-  // ================= the ride: an X60 interior, the real line outside the windows =================
-  let JRS=null,JR=null;const icam=new THREE.PerspectiveCamera(50,1,0.04,1500),_qy=new THREE.Quaternion(),UPV=new THREE.Vector3(0,1,0);
-  let PROUTES=null;
-  function pRoutes(){if(PROUTES)return PROUTES;PROUTES={};if(!transitOn)return PROUTES;
-    for(const R of TRANSIT){if(R.m!=='train'||!/^4[013]$/.test(String(R.r.ref))||!/pendelt/i.test(R.r.name||''))continue;const st=[];for(const s of R.r.stops||[]){const d=projOnto(R.pts,R.cum,s[0]/100,s[1]/100,0.3);if(d!==null)st.push({name:s[2],d})}st.sort((a,b)=>a.d-b.d);
-      const ic=st.findIndex(s=>s.name==='Stockholm City'),io=st.findIndex(s=>s.name==='Stockholm Odenplan');if(ic<0||io<0)continue;const k=String(R.r.ref)+(io>ic?'N':'S');if(!PROUTES[k])PROUTES[k]={R,stops:st.slice(ic)}}
-    return PROUTES}
-  const CONNT={'Stockholm City':'Byte till tunnelbanan och fjärrtåg vid Centralstationen','Stockholm Odenplan':'Byte till tunnelbanans gröna linje','Sundbyberg':'Byte till tunnelbanans blå linje och Tvärbanan','Solna':'Byte till Tvärbanan','Årstaberg':'Byte till Tvärbanan'};
-  function platSide(R,d){const q=posOnR(R,d),L=Math.hypot(q.dx,q.dz)||1,ux=q.dx/L,uz=q.dz/L;let best=null,bd=0.7;for(const p of PLATS){const dd=Math.hypot(p[0]-q.x,p[1]-q.z);if(dd<bd){bd=dd;best=p}}if(!best)return -1;return ((best[0]-q.x)*-uz+(best[1]-q.z)*ux)>0?-1:1}
-  function jrStopInfo(R,s){const under=tunDepth(R,s.d)>0||inTunnel(R,s.d);return {...s,under,disp:s.name==='Stockholm Odenplan'?'Odenplan':s.name,glass:/Stockholm City|Odenplan/.test(s.name),side:under?-1:platSide(R,s.d),conn:CONNT[s.name]||''}}
-  let tunTex=null;
-  function tunSec(L){const g=new THREE.Group(),K=ckit();if(!tunTex){tunTex=ccnv(256,256,(c,W,H)=>{c.fillStyle='#5d6166';c.fillRect(0,0,W,H);for(let i=0;i<2600;i++){const v=80+Math.random()*40|0;c.fillStyle=`rgb(${v},${v+2},${v+4})`;c.fillRect(Math.random()*W,Math.random()*H,2,2)}c.fillStyle='#3c4044';c.fillRect(0,0,4,H);c.fillStyle='#2b2f33';c.fillRect(0,H*0.42,W,6)}).t;tunTex.wrapS=tunTex.wrapT=THREE.RepeatWrapping}
-    const t=tunTex.clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(L/9.6,1);const mat=new THREE.MeshLambertMaterial({map:t});
-    for(const [x,ry] of [[2.75,-Math.PI/2],[-7.3,Math.PI/2]]){const p=new THREE.PlaneGeometry(L,6.4);p.rotateY(ry);p.translate(x,2.25,0);K.put(mat,p)}
-    {const p=new THREE.PlaneGeometry(10.05,L);p.rotateX(Math.PI/2);p.translate(-2.27,5.45,0);K.put(mat,p);const f=new THREE.PlaneGeometry(10.05,L);f.rotateX(-Math.PI/2);f.translate(-2.27,-0.95,0);K.put(0x34373a,f)}
-    for(const cx of [0,-4.5])for(const s of [-0.7175,0.7175])K.box(cx+s-0.04,cx+s+0.04,-0.95,-0.76,-L/2,L/2,0x8d9399);K.box(2.6,2.75,1.6,1.8,-L/2,L/2,0x24282c);K.box(-7.3,-7.15,1.6,1.8,-L/2,L/2,0x24282c);K.into(g);
-    const n=Math.max(1,Math.floor(L/12)),im=new THREE.InstancedMesh(new THREE.BoxGeometry(0.08,0.12,1.1),cGlow(0xfff2c4),n*2),M4=new THREE.Matrix4();for(let i=0;i<n;i++){const z=-L/2+(i+0.5)*L/n;M4.makeTranslation(2.69,3.3,z);im.setMatrixAt(i*2,M4);M4.makeTranslation(-7.24,3.3,z);im.setMatrixAt(i*2+1,M4)}g.add(im);return g}
-  // an underground station around the train: island platform on the right, tunnel wall on the left, a vault, name signs, glass walls at City and Odenplan
-  const ugGlass=cGlass(0x5f7b8c,0.12);
-  function ugStation(s){const g=new THREE.Group(),K=ckit(),hl=127;K.box(-12.6,-1.72,-0.95,-0.02,-hl,hl,0x8d8880);K.box(-2.0,-1.72,-0.021,-0.012,-hl,hl,0xe9c74a);
-    K.box(2.75,2.9,-0.95,3.4,-hl,hl,0x6f7a84);K.box(2.7,2.75,0.6,2.8,-hl,hl,0x2f4b66);K.box(-17.2,-17.05,-0.95,3.4,-hl,hl,0x6f7a84);for(const s2 of [-0.7175,0.7175])K.box(-14.3+s2-0.04,-14.3+s2+0.04,-0.95,-0.76,-hl,hl,0x8d9399);
-    {const v=new THREE.CylinderGeometry(9.98,9.98,hl*2,32,1,true,Math.PI/2,Math.PI);v.rotateX(Math.PI/2);v.translate(-7.15,3.3,0);K.put(new THREE.MeshLambertMaterial({color:0x8e979f,side:THREE.BackSide}),v)}
-    for(const x of [-11,-3.3])K.box(x-0.12,x+0.12,9.6,9.7,-hl+2,hl-2,cGlow(0xf7f4ea));K.box(2.6,2.7,3.0,3.1,-hl,hl,cGlow(0xf2efe6));
-    for(const e of [-1,1]){const za=e>0?hl:-hl-0.5,zb=za+0.5;K.box(-17.2,-16.1,-0.95,13.3,za,zb,0xd2d6d9);K.box(-12.5,-1.95,-0.95,13.3,za,zb,0xd2d6d9);K.box(2.65,2.9,-0.95,13.3,za,zb,0xd2d6d9);K.box(-16.1,-12.5,4.2,13.3,za,zb,0xd2d6d9);K.box(-1.95,2.65,4.2,13.3,za,zb,0xd2d6d9)}
-    if(s.glass){let a=-hl;for(const z of [...DOORS,200]){const b=Math.min(z-0.85,hl);if(b>a+0.05){K.box(-1.78,-1.75,0,2.3,a,b,ugGlass);K.box(-1.8,-1.73,2.3,2.42,a,b,0x5e666e)}a=z+0.85}}
-    for(let z=-108;z<=108;z+=27){csign(g,4.6,0.85,[s.disp],2.66,1.7,z,-Math.PI/2,{icons:['J']});csign(g,3.2,0.6,[s.disp],-1.9,2.9,z+13,Math.PI/2,{icons:['J'],back:0})}
-    K.into(g);
-    if(Object.keys(MODELS.chars||{}).length){const n=Q==='low'?4:8;g.userData.ppl=[];for(let i=0;i<n;i++){const p=cPerson();p.userData.mx.update(Math.random()*2);let z=-100+Math.random()*200;p.position.set(-2.6-Math.random()*2.4,0,z);p.rotation.y=Math.PI/2;g.add(p);g.userData.ppl.push(p)}}
-    return g}
-  function jrScene(){if(JRS)return JRS;const sc=new THREE.Scene();sc.fog=new THREE.Fog(0x000000,90,460);const K=ckit(),X={sc,leaves:[]};
-    X.amb=new THREE.AmbientLight(0xffffff,0.5);X.hemi=new THREE.HemisphereLight(0xf2f6ff,0x5a5652,0.6);const dl=new THREE.DirectionalLight(0xffffff,0.28);dl.position.set(0.3,1,0.2);sc.add(X.amb,X.hemi,dl);
-    X.glass=cGlass(0x9db3c2,0.1);const POLE=0xc9ced3;
-    // X60 surfaces: pale grey wall panels with seams, a darker lower panel, speckled dark floor with a light aisle line, SL-blue patterned seats
-    const tm=(tile,draw,col)=>{const C=ccnv(256,256,draw);C.t.wrapS=C.t.wrapT=THREE.RepeatWrapping;const m=new THREE.MeshLambertMaterial({map:C.t,color:col||0xffffff});m.userData.tile=tile;return m};
-    const WALL=tm(1.8,(g,W,H)=>{g.fillStyle='#e9ecef';g.fillRect(0,0,W,H);g.fillStyle='#d2d7dc';g.fillRect(0,0,3,H);g.fillRect(W/2,0,2,H);g.fillStyle='rgba(255,255,255,.5)';g.fillRect(6,0,8,H)}),
-      PANEL=tm(1.8,(g,W,H)=>{g.fillStyle='#c4cad0';g.fillRect(0,0,W,H);g.fillStyle='#aab1b8';g.fillRect(0,0,3,H);g.fillRect(0,H-8,W,8)}),
-      FLOOR=tm(1.2,(g,W,H)=>{g.fillStyle='#4a4f55';g.fillRect(0,0,W,H);for(let i=0;i<2200;i++){g.fillStyle=['#5d636a','#3c4146','#6b7178'][i%3];g.fillRect(Math.random()*W,Math.random()*H,2,2)}});
-    X.seatM=new THREE.MeshLambertMaterial({map:(()=>{const C=ccnv(64,64,(g,W,H)=>{g.fillStyle='#22407c';g.fillRect(0,0,W,H);for(let y=0;y<H;y+=8)for(let x=(y/8%2)*4;x<W;x+=8){g.fillStyle='#2f5aa8';g.fillRect(x,y,3,3);g.fillStyle='#e04f8f';if((x+y)%24===0)g.fillRect(x+1,y+4,2,2)}});return C.t})()});
-    K.box(-IW,IW,-0.08,0,-HALF,HALF,FLOOR);K.box(0.2,0.3,0,0.004,-HALF+0.3,HALF-0.3,0x8b9198);K.box(-IW,IW,IH,IH+0.08,-HALF,HALF,0xf2f3f4);for(const x of [-0.6,1.1])K.box(x-0.09,x+0.09,IH-0.025,IH,-HALF+0.4,HALF-0.4,cGlow(0xfbfbf3));
-    X.scr=ccnv(512,128);X.map=ccnv(1024,96);const scrM=new THREE.MeshBasicMaterial({map:X.scr.t}),mapM=new THREE.MeshBasicMaterial({map:X.map.t});const glassG=[];
-    for(let k=0;k<6;k++){const zc=zcOf(k),z0=zc-CARM/2,z1=zc+CARM/2,dz=[zc-DOORZ,zc+DOORZ];
-      for(const sx of [-1,1]){const xa=sx>0?IW:-IW-0.1,xb=sx>0?IW+0.1:-IW;
-        for(const [a,b] of [[z0+0.25,dz[0]-0.7],[dz[0]+0.7,dz[1]-0.7],[dz[1]+0.7,z1-0.25]]){K.box(xa,xb,0,0.92,a,b,PANEL);K.box(xa,xb,1.98,IH,a,b,WALL);// window pillars between the seat bays, so every seat has a window
-          const pz=[a,b];for(const zb of [-7.31,-1.7,0,1.7,7.31])for(const e of [-0.85,0.85]){const z=zc+zb+e;if(z>a+0.3&&z<b-0.3&&!pz.some(q=>Math.abs(q-z)<0.4))pz.push(z)}for(const z of pz)K.box(xa,xb,0.92,1.98,z-0.1,z+0.1,WALL)
-          const p=new THREE.PlaneGeometry(b-a,1.06);p.rotateY(sx>0?-Math.PI/2:Math.PI/2);p.translate(sx*(IW+0.05),1.45,(a+b)/2);glassG.push(p)}
-        for(const z of dz){K.box(xa,xb,2.02,IH,z-0.7,z+0.7,WALL);for(const s of [-1,1]){const m=new THREE.Mesh(new THREE.BoxGeometry(0.05,2.02,0.68),cM(0x8e979f));m.position.set(sx*(IW+0.04),1.01,z+s*0.34);const w=new THREE.Mesh(new THREE.BoxGeometry(0.056,0.95,0.44),X.glass);w.position.y=0.38;m.add(w);sc.add(m);X.leaves.push({m,sx,z:z+s*0.34,s})}
-          cpl(sc,1.3,0.13,mapM,sx*(IW-0.012),2.14,z,sx>0?-Math.PI/2:Math.PI/2)}}
-      for(const z of dz){for(const s of [-1,1]){const c=new THREE.CylinderGeometry(0.02,0.02,IH,8);c.translate(0.25,IH/2,z+s*1.05);K.put(POLE,c)}cpl(sc,0.92,0.23,scrM,0.25,2.1,z,0);cpl(sc,0.92,0.23,scrM,0.25,2.1,z,Math.PI);K.box(0.24,0.26,2.21,IH,z-0.01,z+0.01,0x5e666e)}
-      K.box(-0.1,-0.07,1.87,1.9,z0+0.3,z1-0.3,POLE);K.box(0.57,0.6,1.87,1.9,z0+0.3,z1-0.3,POLE);
-      if(k<5){for(const sx of [-1,1])K.box(sx>0?0.98:-IW,sx>0?IW:-0.98,0,IH,z0-0.25,z0+0.25,0x6b7178);K.box(-IW,IW,2.0,IH,z0-0.25,z0+0.25,0x6b7178)}
-      for(const zb of [-7.31,-1.7,0,1.7,7.31])for(const [x0,x1] of [[-1.395,-0.045],[0.545,1.445]])K.box(x0,x1,0,0.38,zc+zb-0.62,zc+zb+0.62,0x3a3f45)}
-    {const U=THREE.BufferGeometryUtils;sc.add(new THREE.Mesh(U.mergeBufferGeometries(glassG),X.glass))}
-    for(const s of [-1,1]){K.box(-IW,IW,0,IH,s>0?HALF-0.08:-HALF,s>0?HALF:-HALF+0.08,WALL);K.box(0.0,0.6,0,2.0,s>0?HALF-0.1:-HALF+0.08,s>0?HALF-0.08:-HALF+0.1,0x30363c)}
-    const seatX=[-1.17,-0.72,-0.27,0.77,1.22],list=[];for(let k=0;k<6;k++){const zc=zcOf(k);for(const zb of [-7.31,-1.7,0,1.7,7.31])for(const f of [1,-1]){const z=zc+zb-f*0.42;for(const x of seatX)list.push({x,z,f,k,yaw:f>0?0:Math.PI,taken:null})}}
-    const im=(g,col)=>{const m=new THREE.InstancedMesh(g,typeof col==='number'?cM(col):col,list.length);sc.add(m);return m},ci=im(new THREE.BoxGeometry(0.44,0.11,0.45),X.seatM),bi=im(new THREE.BoxGeometry(0.44,0.6,0.07),X.seatM),hi=im(new THREE.BoxGeometry(0.44,0.1,0.075),0x9aa3ac);
-    const M4=new THREE.Matrix4(),Qy=new THREE.Quaternion(),V=new THREE.Vector3(),ONE=new THREE.Vector3(1,1,1);list.forEach((s,i)=>{Qy.setFromAxisAngle(UPV,s.yaw);M4.compose(V.set(s.x,0.44,s.z),Qy,ONE);ci.setMatrixAt(i,M4);M4.compose(V.set(s.x,0.8,s.z-s.f*0.25),Qy,ONE);bi.setMatrixAt(i,M4);M4.compose(V.set(s.x,1.12,s.z-s.f*0.25),Qy,ONE);hi.setMatrixAt(i,M4)});
-    X.seats=list;K.into(sc);JRS=X;return X}
-  function jrScreen(){const X=JRS,g=X.scr.g,W=512,H=128,st=JR.stops[JR.si],nx=JR.stops[JR.si+1];g.fillStyle='#0b0f14';g.fillRect(0,0,W,H);pict(g,40,40,26,'J','#EC619F');g.fillStyle='#fff';g.textAlign='left';g.textBaseline='middle';g.font=`700 26px ${CF}`;g.fillText(JR.d0.ref+' → '+JR.d0.to,76,40);
-    g.fillStyle='#ffcf33';g.font=`700 38px ${CF}`;g.fillText(JR.phase==='run'?'Nästa: '+(nx?nx.disp:''):st.disp,20,96);g.fillStyle='#9aa7b3';g.textAlign='right';g.font=`600 24px ${CF}`;g.fillText(hmm(csClk()),W-16,40);X.scr.t.needsUpdate=true;
-    const m=X.map.g,MW=1024,MH=96,n=JR.stops.length;m.fillStyle='#f2f4f6';m.fillRect(0,0,MW,MH);m.fillStyle='#EC619F';m.fillRect(40,44,MW-80,8);JR.stops.forEach((s,i)=>{const x=40+(MW-80)*i/Math.max(1,n-1),past=i<JR.si||(i===JR.si&&JR.phase==='run');m.fillStyle=past?'#b7bec5':i===JR.si||(JR.phase==='run'&&i===JR.si+1)?'#c8102e':'#EC619F';m.beginPath();m.arc(x,48,i===JR.si?13:10,0,7);m.fill();
-      m.fillStyle=past?'#9aa3ac':'#1b2127';m.font=`${i===JR.si?700:600} 17px ${CF}`;m.textAlign=i===0?'left':i===n-1?'right':'center';m.fillText(s.disp,x,i%2?82:20)});X.map.t.needsUpdate=true}
-  function jrDress(){const X=jrScene();if(X.dyn){X.sc.remove(X.dyn);X.dyn.traverse(o=>{if(o.geometry)o.geometry.dispose()})}const dyn=X.dyn=new THREE.Group();X.sc.add(dyn);JR.secs=[];JR.kits=[];X.ppl=[];
-    const R=JR.R,ug=JR.stops.filter(s=>s.under),lo=JR.stops[0].d-12,hi=JR.stops[JR.stops.length-1].d+12;
-    for(const [a0,b0] of R.tun){if(b0<lo||a0>hi)continue;let parts=[[a0,b0]];for(const s of ug){const c0=s.d-2.56,c1=s.d+2.56;parts=parts.flatMap(([a,b])=>c1<=a||c0>=b?[[a,b]]:[[a,c0],[c1,b]].filter(([p,q])=>q-p>0.05))}
-      for(const [a,b] of parts){const g=tunSec((b-a)/CM);dyn.add(g);JR.secs.push({g,mid:(a+b)/2,half:(b-a)/CM/2})}}
-    for(const s of ug){const g=ugStation(s);dyn.add(g);JR.kits.push({g,d:s.d,s})}
-    for(const s of X.seats)s.taken=null;
-    if(Object.keys(MODELS.chars||{}).length){const lo2=Q==='low',n=lo2?12:22,free=X.seats.slice();for(let i=0;i<n&&free.length;i++){const s=free.splice(Math.floor(Math.random()*free.length),1)[0];s.taken='npc';const p=cPerson();npcSit(p,s.x,0,s.z,s.yaw);dyn.add(p);X.ppl.push(p)}
-      for(let i=0;i<(lo2?2:4);i++){const z=DOORS[Math.floor(Math.random()*DOORS.length)]+(Math.random()-0.5)*1.4,p=cPerson();p.userData.mx.update(Math.random()*2);p.position.set(0.25+(Math.random()-0.5)*1.6,0,z);p.rotation.y=Math.random()*6;dyn.add(p);X.ppl.push(p)}}}
-  function jrCarsWorld(on){if(JR.cars){JR.cars.forEach(c=>scene.remove(c));JR.cars=null}if(!on)return;JR.cars=[];for(let i=0;i<6;i++){const c=railCar({...FLEET.X60},CL*0.97,i===0?1:i===5?2:0,true);c.visible=false;scene.add(c);JR.cars.push(c)}}
-  function jrStart(d,lz,after){const P=pRoutes()[d.ref+d.k]||pRoutes()['41'+d.k];if(!P){toast('The line data for this train is missing, so it cannot be ridden here');return}
-    fadeDo(()=>{const X=jrScene();promptSet(null);csGuideOff();if(CS.sit)csStand(true);CS.B.sc.remove(av);X.sc.add(av);CS.mode='ride';CS.auto=null;
-      const R=P.R,stops=P.stops.map(s=>jrStopInfo(R,s));JR={d0:d,P,R,stops,si:0,d:stops[0].d+HALF*CM,v:0,phase:'dwell',arrAt:d.arr,depAt:d.dep,doors:ptDoor(d,csClk()),doorSide:-1,view:'in',cineDone:new Set(),lastCine:-1e9,yaw:Math.PI/2,pitch:-0.04,exits:[],final:false,clackD:0,tvT:0};
-      for(const [a,b] of R.tun)if(b<R.L-0.02&&b-a>4&&b>JR.d&&b<stops[stops.length-1].d)JR.exits.push(b);
-      jrDress();jrCarsWorld(true);av.position.set(-0.85,0,lz);av.rotation.y=Math.PI/2;JR.yaw=lz>0?Math.PI:0;controls.enabled=false;csHudMode('ride');jrScreen();
-      log(`Boarded pendeltåg ${d.ref} to ${d.to} at Stockholm City (spår ${d.track}).`);csLine(`Pendeltåg ${d.ref} to ${d.to} · departs ${hmm(d.dep)} · find a seat (walk to one) or stay by the doors`,6);if(after)after()})}
-  function jrDepart(){JR.phase='run';JR.closing=0;const nx=JR.stops[JR.si+1];sfx.chime();setTimeout(()=>say('Nästa: '+nx.disp+'.'),1500);jrScreen();csHudSync(true)}
-  function jrArrive(){JR.si++;const s=JR.stops[JR.si];JR.phase='dwell';JR.arrAt=csClk();JR.final=JR.si>=JR.stops.length-1;JR.depAt=JR.final?Infinity:JR.arrAt+0.75;JR.doorSide=s.side;JR.closing=0;JR.finalAsked=0;
-    sfx.chime();setTimeout(()=>say(s.disp+'. '+(s.conn?s.conn+'. ':'')+(JR.final?'Tåget fortsätter utanför kartan. ':'')+'Dörrarna öppnas på '+(s.side<0?'höger':'vänster')+' sida.'),1500);jrScreen();csLine(`${s.disp}${s.conn?' · '+s.conn:''} · doors open on the ${s.side<0?'right':'left'}`,6);csHudSync(true)}
-  function jrSkipNext(){if(!JR||JR.phase!=='run')return;const s=JR.stops[JR.si+1],tgt=s.d+HALF*CM;if(tgt-JR.d<0.7){toast('Almost there');return}
-    fadeDo(()=>{const nd=tgt-0.55;CS.pend+=(nd-JR.d)/0.6*CRATE/60;JR.d=nd;JR.v=Math.min(0.5,Math.sqrt(2*0.04*0.55));for(const e of JR.exits)if(e<JR.d+0.3)JR.cineDone.add(e)})}
-  function jrSkipStop(){if(!JR||JR.phase!=='dwell'||JR.final)return;JR.depAt=Math.min(JR.depAt,csClk()+0.32)}
-  function jrDoorNear(){if(!JR||JR.phase!=='dwell'||JR.doors<0.95)return null;const p=av.position;if(Math.abs(p.x-JR.doorSide*IW)>1.0)return null;return DOORS.find(z=>Math.abs(p.z-z)<1.0)}
-  function jrAskOff(){const s=JR.stops[JR.si];if(JR.phase!=='dwell'||JR.doors<0.95)return;modal(`<h2>Get off here?</h2><p>${JR.si===0?'Back out onto the platform at Stockholm City.':esc2(s.disp)+(s.under?' · underground station':' · above ground')}</p><div class="row2"><button class="btn" id="yes">Yes, get off</button><button class="btn ghost" id="no">No, stay on</button></div>`,m=>{m.querySelector('#no').onclick=closeModal;m.querySelector('#yes').onclick=()=>{closeModal();jrAlight()}})}
-  function jrEnd(){jrCarsWorld(false);if(CS.sit)jrStand(true);JRS.sc.remove(av);scene.add(av);av.scale.setScalar(CS.avS);av.visible=!avHidden;ring.visible=true;csControls(false);CS.mode=null;CS.auto=null;csHudMode(null);promptSet(null);['crowd','rumble','wind'].forEach(n=>audSet(n,0));
-    csFlush(true);if(CS.late){CS.late=0;spendTime(0.05)}const r=JR;JR=null;return r}
-  function jrAlight(){const s=JR.stops[JR.si];
-    if(JR.si===0){fadeDo(()=>{const k=JR.d0.k,dir=k==='S'?1:-1,z=dir*DOORS.reduce((a,b)=>Math.abs(b-av.position.z)<Math.abs(a-av.position.z)?b:a);jrCarsWorld(false);if(CS.sit)jrStand(true);JRS.sc.remove(av);CS.B.sc.add(av);CS.mode='station';JR=null;controls.enabled=true;csHudMode('station');
-      csPlace(PX+(k==='S'?1:-1)*4.3,-26,PZ+z,k==='S'?-Math.PI/2:Math.PI/2);PRM.dis.add('board'+k+z)});return}
-    fadeDo(()=>{const r=jrEnd(),R=r.R,q=posOnR(R,s.d),L=Math.hypot(q.dx,q.dz)||1;let x=q.x,z=q.z;if(!s.under){const o=0.065*(s.side<0?1:-1);x+=-q.dz/L*o;z+=q.dx/L*o}const f=freeSpot(x,z)||[x,z];placeAvatar(f[0],f[1],true);
-      log(`Took pendeltåg ${r.d0.ref} from Stockholm City to ${s.disp}.`,'plus');toast(`${s.disp} · ${s.under?'up the escalators and out to the street':'off the train'}`);save();render()})}
-  function jrSitNearest(){const p=av.position;let best=null,bd=9;for(const s of JRS.seats){if(s.taken)continue;const d=Math.hypot(s.x-p.x,s.z-p.z);if(d<bd){bd=d;best=s}}if(!best){toast('No free seat in this car: walk along the aisle to the next one');return}jrSit(best)}
-  // the point the seated 'you' camera orbits: a little towards the window from you, but never closer than 0.3 m to the wall
-  const jrPivotX=s=>clamp(s.x+(s.x<0.25?-0.35:0.35),-IW+0.3,IW-0.3);
-  // the starting view in your seat: your eyes out of the window (nobody right in front of your face),
-  // or from the aisle a little ahead of you, looking at you and the window (passengers only hidden while they are in the way)
-  function jrSeatView(s){JR.cam=JR.cam||'you';jrOcclude();for(const p of JRS.hid||[])p.visible=true;JRS.hid=[];
-    if(JR.cam==='eyes'){av.visible=false;JR.yaw=s.x<0.25?-Math.PI/2:Math.PI/2;JR.pitch=-0.07;
-      for(const p of JRS.ppl||[])if(p.visible&&Math.hypot(p.position.x-s.x,p.position.z-s.z)<1.3){p.visible=false;JRS.hid.push(p)}return}
-    const ax=(s.x<0.25?1.25:-1.25)-jrPivotX(s),az=s.f*2.1,L=Math.hypot(ax,0.6,az);JR.yaw=Math.atan2(-ax,-az);JR.pitch=Math.asin(-0.6/L);av.visible=!avHidden}
-  function jrSit(s){s.taken='me';CS.sit=s;av.position.set(s.x,0,s.z);av.rotation.y=s.yaw;avSit(true);jrSeatView(s);csHudSync(true)}
-  function jrStand(quiet){const s=CS.sit;if(!s)return;s.taken=null;CS.sit=null;avSit(false);for(const p of (JRS&&JRS.hid)||[])p.visible=true;if(JRS)JRS.hid=[];av.visible=!avHidden;av.position.set(0.25,0,s.z);JR&&(JR.yaw=s.yaw,JR.pitch=-0.04);if(!quiet)csHudSync(true)}
-  // ---------- the camera inside the train ----------
-  // What the camera must not pass through, as x/z boxes in car coordinates (grown by JRC.r for the camera's near plane).
-  // Everything hung higher than JRC.top (grab rails 1.87 m, screens 1.98 m, the gangway header 2.0 m) stays above the camera.
-  const JRC={top:1.82,r:0.1};let jrBlk=null,_jv=null;
-  function jrBlockers(){if(jrBlk)return jrBlk;const r=JRC.r,L=[],box=(x0,x1,z0,z1)=>L.push([x0-r,x1+r,z0-r,z1+r]);
-    for(let k=0;k<6;k++){const zc=zcOf(k),z0=zc-CARM/2;
-      if(k<5){box(0.98,IW,z0-0.25,z0+0.25);box(-IW,-0.98,z0-0.25,z0+0.25)}// gangway side posts
-      for(const z of [zc-DOORZ,zc+DOORZ])for(const e of [-1.05,1.05])box(0.23,0.27,z+e-0.02,z+e+0.02)}// door poles
-    for(const s of [-1,1])box(0,0.6,s>0?HALF-0.1:-HALF+0.08,s>0?HALF-0.08:-HALF+0.1);// cab doors at both ends
-    return jrBlk=L}
-  // how much (0..1) of the move from (ox,oz) by (dx,dz) stays inside the car and clear of the boxes
-  function jrArm(ox,oz,dx,dz){const r=JRC.r,out=(o,d,a,b)=>d>1e-9?(b-o)/d:d<-1e-9?(a-o)/d:1;
-    let t=Math.min(1,out(ox,dx,-IW+r,IW-r),out(oz,dz,-HALF+0.08+r,HALF-0.08-r));
-    for(const [x0,x1,z0,z1] of jrBlockers()){if(ox>x0&&ox<x1&&oz>z0&&oz<z1)continue;let t0=0,t1=t,hit=true;
-      for(const [o,d,a,b] of [[ox,dx,x0,x1],[oz,dz,z0,z1]]){if(Math.abs(d)<1e-9){if(o<=a||o>=b){hit=false;break}continue}let u=(a-o)/d,v=(b-o)/d;if(u>v)[u,v]=[v,u];t0=Math.max(t0,u);t1=Math.min(t1,v);if(t0>t1){hit=false;break}}
-      if(hit)t=Math.min(t,t0)}
-    return Math.max(0,t)}
-  // passengers between the camera and you are hidden while they are in the way and shown again after; no camera: show them all
-  function jrOcclude(c,h){const X=JRS;if(!X)return;const was=X.occ||new Set(),now=new Set();
-    if(c)for(const q of X.ppl||[]){if((X.hid||[]).includes(q))continue;const top=q.userData.static?1.45:1.85,qx=q.position.x,qz=q.position.z;
-      for(let i=0;i<=10;i++){const t=i/10*0.85,y=c.y+(h.y-c.y)*t;if(y<top&&Math.hypot(c.x+(h.x-c.x)*t-qx,c.z+(h.z-c.z)*t-qz)<0.32){now.add(q);break}}}
-    for(const q of was)if(!now.has(q))q.visible=true;for(const q of now)q.visible=false;X.occ=now}
-  function jrInView(x,y,z,m){_jv=(_jv||new THREE.Vector3()).set(x,y,z).project(icam);return _jv.z<1&&Math.abs(_jv.x)<m&&Math.abs(_jv.y)<m}
-  // Seated, 'you': an arm from the aisle that orbits you (drag to turn), shortened before it reaches a wall, a pole or a gangway
-  // post, and lifted when it gets short so it never ends up inside you; 'eyes': your own eyes. Standing: over your shoulder,
-  // swung along the car when there is no room behind you; your own eyes only when you are pressed into a corner.
-  // When the arm is short the camera looks at you rather than past you, so you stay in the picture.
-  function jrCam(p){const dir=(y,pt)=>[Math.sin(y)*Math.cos(pt),Math.sin(pt),Math.cos(y)*Math.cos(pt)],lerp=(a,b,w)=>a+(b-a)*w;
-    const eyes=(x,y,z)=>{const [fx,fy,fz]=dir(JR.yaw,JR.pitch);jrOcclude();icam.position.set(x,y,z);icam.lookAt(x+fx,y+fy,z+fz);icam.updateMatrixWorld();av.visible=false};
-    let c,h,tg,w;// camera, your head, where to look when there is room, and how much of that to use
-    if(CS.sit&&JR.cam==='eyes'){const s=CS.sit;eyes(s.x+(0.25-s.x)*0.18+Math.sin(s.yaw)*0.1,1.26,s.z+Math.cos(s.yaw)*0.1);return}
-    if(CS.sit){const s=CS.sit,tx=jrPivotX(s),ty=1.15,D=2.6;JR.pitch=clamp(JR.pitch,-0.6,-0.08);const [fx,fy,fz]=dir(JR.yaw,JR.pitch);
-      const d=Math.min(D*jrArm(tx,s.z,-fx*D,-fz*D),(JRC.top-ty)/-fy);// and never lower than 1.3 m, above the seat backs
-      c={x:tx-fx*d,y:lerp(JRC.top,Math.max(1.3,ty-fy*d),clamp(d/0.8,0,1)),z:s.z-fz*d};h={x:s.x,y:1.25,z:s.z};tg={x:tx,y:ty,z:s.z};w=clamp((d-0.8)/1.2,0,1)}
-    else{const [fx,,fz]=dir(JR.yaw,0),D=2.2,sd=0.42,bx=-fx*D-fz*sd,bz=-fz*D+fx*sd,A=[0,0.4,-0.4,0.8,-0.8];let best=null;
-      const swing=i=>{const ca=Math.cos(A[i]),sa=Math.sin(A[i]),dx=bx*ca+bz*sa,dz=-bx*sa+bz*ca;return {i,dx,dz,t:jrArm(p.x,p.z,dx,dz)}};
-      const keep=JR.camA?swing(JR.camA):null;// stay swung while that still has room, so the camera does not jump back and forth
-      if(keep&&keep.t>=0.6)best=keep;else for(let i=0;i<A.length;i++){const o=swing(i);if(!best||o.t>best.t+0.05)best=o;if(o.t>=0.75)break}
-      JR.camA=best.i;const arm=best.t*Math.hypot(best.dx,best.dz);
-      if(arm<0.35){eyes(p.x+fx*0.12,1.62,p.z+fz*0.12);return}
-      c={x:p.x+best.dx*best.t,y:1.8,z:p.z+best.dz*best.t};h={x:p.x,y:1.6,z:p.z};tg={x:p.x+fx*2.2,y:1.45+Math.sin(JR.pitch),z:p.z+fz*2.2};w=clamp((arm-0.7)/1.0,0,1)}
-    const aim=k=>{icam.position.set(c.x,c.y,c.z);icam.lookAt(lerp(h.x,tg.x,k),lerp(h.y,tg.y,k),lerp(h.z,tg.z,k));icam.updateMatrixWorld()};
-    aim(w);if(w>0&&!(jrInView(h.x,h.y,h.z,0.8)&&jrInView(h.x,h.y-0.6,h.z,0.9)))aim(0);// keep you in the picture
-    av.visible=!avHidden;jrOcclude(c,h)}
-  function jrCineStart(e){const R=JR.R,p=posOnR(R,e+0.9),q=posOnR(R,e+1.0),L=Math.hypot(q.x-p.x,q.z-p.z)||1,ux=(q.x-p.x)/L,uz=(q.z-p.z)/L;let best=null,bs=-1e9;
-    for(const sd of [1,-1])for(const off of [0.42,0.3,0.55]){const x=p.x-uz*off*sd,z=p.z+ux*off*sd;let sc=-off;if(colliding(x,z,0.03))sc-=5;if(roofAt(x,z)>0.02)sc-=5;if(sc>bs){bs=sc;best={x,z}}}
-    const pt=posOnR(R,e);JR.cine={t:0,pos:new THREE.Vector3(best.x,0.12,best.z),look:new THREE.Vector3(pt.x,0.05,pt.z),lk:new THREE.Vector3(pt.x,0.05,pt.z)};JR.view='ext';JR.lastCine=JR.d;promptSet(null);
-    const n=JR.stops[JR.si+1];$('csCine').style.display='block';$('csCine').querySelector('span').textContent=`Out of the tunnel · next: ${n?n.disp:''}`;$('csCine').querySelector('button').onclick=jrCineEnd;csHudSync(true)}
-  function jrCineEnd(){if(!JR||JR.view!=='ext'||JR.cineEnding)return;JR.cineEnding=1;fadeDo(()=>{if(!JR)return;JR.view='in';JR.cine=null;JR.cineEnding=0;$('csCine').style.display='none';csHudSync(true)},60)}
-  let jrDrag=null;renderer.domElement.addEventListener('pointerdown',e=>{if(CS.mode==='ride'&&JR&&JR.view==='in')jrDrag={x:e.clientX,y:e.clientY}});
-  addEventListener('pointermove',e=>{if(!jrDrag||!JR)return;JR.yaw-=(e.clientX-jrDrag.x)*0.006;JR.pitch=clamp(JR.pitch-(e.clientY-jrDrag.y)*0.004,-0.6,0.5);jrDrag={x:e.clientX,y:e.clientY}});addEventListener('pointerup',()=>{jrDrag=null});
-  const jrOk=(x,z)=>{if(z<-HALF+0.45||z>HALF-0.45)return false;if(x>0.03&&x<0.47)return true;if(x<-IW+0.25||x>IW-0.25)return false;return DOORS.some(d=>Math.abs(z-d)<1.15)};
-  function jrTick(dt,T){const X=JRS,R=JR.R,modalOpen=!!$('modalRoot').innerHTML;if(!modalOpen)CS.pend+=dt*CRATE/60;CS.flushT+=dt;if(CS.flushT>20){CS.flushT=0;csFlush()}const c=csClk();
-    // stopped at a station: doors, then away on time
-    if(JR.phase==='dwell'){const want=c>=JR.arrAt+0.1&&c<JR.depAt-0.28?1:0;if(want===0&&JR.doors>0.98&&!JR.closing&&c>=JR.depAt-0.3){JR.closing=1;sfx.doors()}JR.doors+=Math.sign(want-JR.doors)*Math.min(Math.abs(want-JR.doors),dt/1.2);
-      if(JR.final&&JR.doors>0.98&&!JR.finalAsked){JR.finalAsked=1;setTimeout(()=>{if(!JR||!JR.final)return;modal(`<h2>${esc2(JR.stops[JR.si].disp)}</h2><p>This is as far as the game's map goes. The real train continues to ${esc2(JR.d0.to)}; everyone off here.</p><div class="row2"><button class="btn" id="yes">Get off</button></div>`,m=>m.querySelector('#yes').onclick=()=>{closeModal();jrAlight()})},1800)}
-      if(c>=JR.depAt&&JR.doors<=0.01)jrDepart()}
-    else{const tgt=JR.stops[JR.si+1].d+HALF*CM,rem=tgt-JR.d,under=tunDepth(R,JR.d)>0,vmax=under?0.8:0.62,vt=Math.min(vmax,Math.sqrt(2*0.04*Math.max(0,rem)));JR.v=JR.v<vt?Math.min(vt,JR.v+0.045*dt):vt;JR.d+=JR.v*dt;
-      if(rem<=0.0006||(rem<0.004&&JR.v<0.003)){JR.d=tgt;JR.v=0;jrArrive()}
-      JR.clackD+=JR.v*dt;if(JR.clackD>0.5){JR.clackD=0;if(JR.view==='in')sfx.clack()}
-      if(CS.cine&&JR.view==='in')for(const e of JR.exits){if(JR.cineDone.has(e))continue;if(JR.d>=e-0.25){JR.cineDone.add(e);if(JR.d<e+0.4&&JR.d-JR.lastCine>30)jrCineStart(e)}}}
-    for(const L of X.leaves){const f=L.sx===JR.doorSide?JR.doors:0;L.m.position.z=L.z+L.s*0.64*f;L.m.position.x=L.sx*(IW+0.04+0.05*Math.min(1,f*4))}
-    // walking about, sitting
-    const p=av.position;if(JR.view==='in'&&!modalOpen&&!CS.sit){const iv=inputVec();let mv=false;if(iv.mag>0.08){const fx=Math.sin(JR.yaw),fz=Math.cos(JR.yaw),dx=-fz*iv.x+fx*-iv.y,dz=fx*iv.x+fz*-iv.y,L=Math.hypot(dx,dz)||1,sp=(iv.run?2.6:1.5)*dt,nx=p.x+dx/L*sp,nz=p.z+dz/L*sp;
-        if(jrOk(nx,nz)){p.x=nx;p.z=nz;mv=true}else if(jrOk(nx,p.z)){p.x=nx;mv=true}else if(jrOk(p.x,nz)){p.z=nz;mv=true}if(mv){let dr=Math.atan2(dx,dz)-av.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));av.rotation.y+=dr*(1-Math.exp(-dt*10))}}
-      if(avMixer){setAvState(mv?'Walk':'Idle');if(avActs.Walk)avActs.Walk.timeScale=1;avMixer.update(dt)}}
-    else if(CS.sit&&avMixer)avMixer.update(0);
-    if(CS.sit&&inputVec().mag>0.5&&JR.view==='in'&&!modalOpen&&!JR.sitHold){jrStand()}
-    // prompts: a free seat beside you, the open door
-    if(JR.view==='in'){const list=[];if(!CS.sit){let best=null,bd=1.2;for(const s of X.seats){if(s.taken)continue;const d=Math.hypot(s.x-p.x,(s.z-p.z)*1.8);if(d<bd){bd=d;best=s}}if(best)list.push({id:'seat'+X.seats.indexOf(best),x:p.x,z:p.z,r:1,q:'Sit down?',sub:'Take this seat and watch the journey',yes:()=>jrSit(best)})}
-      const dz=jrDoorNear();if(dz!==undefined&&dz!==null)list.push({id:'off'+JR.si,x:p.x,z:p.z,r:1,q:JR.si===0?'Get off the train?':'Get off here?',sub:JR.si===0?'Back onto the platform at Stockholm City':JR.stops[JR.si].disp,yes:()=>jrAlight()});
-      promptFor(list,p.x,undefined,p.z)}
-    // where the camera is inside the train, and where that is in the city
-    jrCam(p);
-    const lz=CS.sit?CS.sit.z:p.z,k=clamp(Math.floor((HALF-lz)/CARM),0,5),dc=JR.d-(k+0.5)*CL,a=posOnR(R,dc-CL/2),b=posOnR(R,dc+CL/2),ctr=posOnR(R,dc),yaw=Math.atan2(b.x-a.x,b.z-a.z),cy=Math.cos(yaw),sy=Math.sin(yaw);
-    const ox=icam.position.x,oy=icam.position.y,oz=icam.position.z-zcOf(k);
-    if(JR.view==='in'){camera.position.set(ctr.x+(ox*cy+oz*sy)*CM,0.012+(oy+0.76)*CM,ctr.z+(-ox*sy+oz*cy)*CM);camera.quaternion.copy(_qy.setFromAxisAngle(UPV,yaw)).multiply(icam.quaternion)}
-    else{const C=JR.cine;C.t+=dt;const fp=posOnR(R,Math.max(0,JR.d-CL*0.6)),want=new THREE.Vector3(fp.x,0.05,fp.z),u=clamp(C.t/1.4,0,1);C.lk.copy(C.look).lerp(want,u*u*(3-2*u));camera.position.copy(C.pos);camera.lookAt(C.lk);if(C.t>=5)jrCineEnd()}
-    camera.updateMatrixWorld();controls.target.set(ctr.x,0.02,ctr.z);
-    // the world train (seen only in the cinematic), the tunnel and stations around you, light
-    for(let i=0;i<6;i++){const car=JR.cars[i],d=JR.d-(i+0.5)*CL,q1=posOnR(R,d-CL/2),q2=posOnR(R,d+CL/2);car.position.set((q1.x+q2.x)/2,0.012,(q1.z+q2.z)/2);car.rotation.y=Math.atan2(q2.x-q1.x,q2.z-q1.z);car.visible=JR.view==='ext'&&tunDepth(R,d)<0.3}
-    for(const s of JR.secs){const z=HALF+(s.mid-JR.d)/CM;s.g.position.z=z;s.g.visible=Math.abs(z)<s.half+600}
-    let nearKit=1e9;for(const kt of JR.kits){const z=HALF+(kt.d-JR.d)/CM;kt.g.position.z=z;kt.g.visible=Math.abs(z)<700;nearKit=Math.min(nearKit,Math.abs(z))}
-    const under=tunDepth(R,dc)>0||inTunnel(R,dc);let edge=1e9;for(const [a2,b2] of R.tun)if(dc>=a2&&dc<=b2)edge=Math.min(edge,dc-a2,b2-dc);JR.deep=under&&edge>9&&nearKit>400;JR.under=under;
-    const st=clamp(1-(nearKit-60)/200,0,1);X.amb.intensity=under?0.42+0.12*st:0.48;X.hemi.intensity=under?0.32+0.2*st:0.62;X.glass.opacity=under?0.2-0.08*st:0.08;X.glass.color.setHex(under?0x24313c:0x9db3c2);// dark glass reflects the lit car in tunnels
-    for(const p2 of X.ppl)if(!p2.userData.static&&p2.userData.mx)p2.userData.mx.update(dt);
-    // sound
-    audSet('rumble',0.05+JR.v*(under?0.5:0.3),80+JR.v*260);audSet('wind',under?JR.v*0.12:JR.v*0.03,1400);audSet('crowd',JR.phase==='dwell'&&JR.doors>0.5?0.03:0.01);
-    JR.tvT-=dt;if(JR.tvT<=0){JR.tvT=0.5;for(let i=tveh.length-1;i>=0;i--){const v=tveh[i];if(v.m!=='train')continue;const q=posOnR(v.R,v.d);if(Math.hypot(q.x-ctr.x,q.z-ctr.z)<4){v.parts.forEach(o=>scene.remove(o));if(v.label)scene.remove(v.label);tveh.splice(i,1)}}}
-    CS.hudT-=dt;if(CS.hudT<=0){CS.hudT=0.3;csHudSync();csLineFit();if(Math.floor(c)!==CS.lastMin){CS.lastMin=Math.floor(c);jrScreen()}}
-    if(csLineT>0){csLineT-=dt;if(csLineT<=0)$('csLine').style.display='none'}
-    return ctr}
-  function jrRender(){if(JR.view==='ext'){declutter();renderer.render(scene,camera);return}
-    if(JR.deep)renderer.clear();else{declutter();renderer.render(scene,camera)}
-    icam.fov=camera.fov;icam.aspect=camera.aspect;icam.updateProjectionMatrix();renderer.autoClear=false;renderer.clearDepth();renderer.render(JRS.sc,icam);renderer.autoClear=true}
+      s('csSitB',undefined,!!CS.sit);s('csGuideB',CS.guide?'Guide ✓':'Guide')}
+}
 
   // ---------- outside: the entrances on Vasagatan, a facade with the station's name and clock ----------
   let csMk=null;
@@ -5831,7 +5577,7 @@ const POSTERS_CITY=[['#f2b705','#1b1b1b','KANELBULLE','Färskt varje morgon','Ba
     scene.add(grp)}
   try{csFacade()}catch(e){console.warn('central facade',e)}
   // anything that moves you in the city first takes you out of the station or off the train
-  function csForceOut(){if(!CS.mode)return;fadeEl.classList.remove('on');if(CS.mode==='ride'&&JR){const s=JR.stops[JR.si],r=jrEnd(),q=posOnR(r.R,s.d),f=freeSpot(q.x,q.z)||[q.x,q.z];placeAvatar(f[0],f[1],true)}else{csDoorsWorld();csExitNow(CS_DOORS[0])}}
+  function csForceOut(){if(!CS.mode)return;fadeEl.classList.remove('on');csDoorsWorld();csExitNow(CS_DOORS[0])}
 
   function resize(){const r=stage.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()}
   new ResizeObserver(resize).observe(stage);resize();
@@ -5876,7 +5622,7 @@ const POSTERS_CITY=[['#f2b705','#1b1b1b','KANELBULLE','Färskt varje morgon','Ba
       const step=walk.pause?0:walk.speed*dt*ease*(turn>1.2?0.45:turn>0.6?0.75:1);
       if(d.length()<=step){av.position.copy(tgt);walk.dist+=d.length();walk.i++;if(walk.i>=walk.path.length){const cb=walk.done;walk=null;cb()}}
       else{d.normalize();av.position.addScaledVector(d,step);walk.dist+=step}moving=step>0}
-    if(CS.mode==='ride'){follow=jrTick(rdt,T)}else if(rideState&&rideState.bus){follow=busTick(dt)}else if(rideState&&rideState.v2){follow=rideTick(dt)}else if(rideState){const R=rideState;R.d=Math.min(R.len,R.d+R.sp*dt);let i=1;while(i<R.cum.length-1&&R.cum[i]<R.d)i++;const a=R.pts[i-1],b=R.pts[i],u=clamp((R.d-R.cum[i-1])/((R.cum[i]-R.cum[i-1])||1),0,1);
+    if(rideState&&rideState.bus){follow=busTick(dt)}else if(rideState&&rideState.v2){follow=rideTick(dt)}else if(rideState){const R=rideState;R.d=Math.min(R.len,R.d+R.sp*dt);let i=1;while(i<R.cum.length-1&&R.cum[i]<R.d)i++;const a=R.pts[i-1],b=R.pts[i],u=clamp((R.d-R.cum[i-1])/((R.cum[i]-R.cum[i-1])||1),0,1);
       R.g.position.copy(a.clone().lerp(b,u));const dir=b.clone().sub(a);R.g.rotation.y=Math.atan2(dir.x,dir.z);follow=R.g.position;if(R.d>=R.len)R.done()}
     if(DR.on){driveTick(dt,T);follow=DR.g.position;moving=true}
     if(!IN.on&&!DR.on&&!rideState&&!CS.mode){if(av.parent!==scene)scene.add(av);if(!av.visible&&!avHidden)av.visible=true;if(avHidden)av.visible=false;if(av.rotation.z===0)av.position.y=0.01+deckAt(av.position.x,av.position.z);unstick()}
@@ -5924,18 +5670,17 @@ const POSTERS_CITY=[['#f2b705','#1b1b1b','KANELBULLE','Färskt varje morgon','Ba
     const nightF=lightAt(shownHour);
     if(auroraT>0){auroraT-=dt*0.05;auroraMat.opacity=Math.max(0,Math.min(0.35,auroraT))*nightF;const pa=aurora.geometry.attributes.position;for(let i=0;i<pa.count;i++)pa.setY(i,(i<51?35:-35)+Math.sin(pa.getX(i)*0.02+T)*10);pa.needsUpdate=true}
     lineGroup.visible=camD>6;stationSprites.forEach(s=>{s.base=camD<60&&Math.hypot(s.x-fx,s.z-fz)<Math.max(14,camD*1.4);s.sp.visible=s.base&&!s.hide});
-    if(CS.mode==='ride')jrRender();else{declutter();renderer.render(scene,camera)}
+    {declutter();renderer.render(scene,camera)}
     const ovr=rideState&&rideState.v2?rideState.g:(av.visible&&av.parent===scene?av:null);if(ovr){ovr.traverse(o=>o.layers.enable(1));scene.children.forEach(o=>{if(o.isLight)o.layers.enable(1)});
       renderer.autoClear=false;renderer.clearDepth();camera.layers.set(1);renderer.render(scene,camera);camera.layers.set(0);renderer.autoClear=true}
     const r=stage.getBoundingClientRect();
     for(const k in lbls){v.set(D[k].x,0.6,D[k].z).project(camera);const el=lbls[k];const near=Math.hypot(D[k].x-fx,D[k].z-fz);
       if(v.z>1||Math.abs(v.x)>1.2||Math.abs(v.y)>1.2||(camD<3&&near>6)){el.style.display='none';continue}el.style.display='';el.style.transform=`translate(${(v.x*0.5+0.5)*r.width}px,${(-v.y*0.5+0.5)*r.height}px) translate(-50%,-100%)`}
     if(av.visible&&!CS.mode){v.set(av.position.x,0.12,av.position.z).project(camera);meLbl.style.display='';meLbl.style.transform=`translate(${(v.x*0.5+0.5)*r.width}px,${(-v.y*0.5+0.5)*r.height}px) translate(-50%,calc(-100% - 6px))`}else meLbl.style.display='none';
-    whereT-=dt;if(whereT<0){whereT=0.6;const sn=streetName();const nh=S.loc?D[S.loc].name:(S.nearHub?'near '+D[S.nearHub].name:'');$('where').textContent=CS.mode==='ride'&&JR?`Pendeltåg ${JR.d0.ref} · ${JR.phase==='run'?'to '+(JR.stops[JR.si+1]||{}).disp:JR.stops[JR.si].disp}`:S.flags&&S.flags.arlanda?'Arlanda Airport · Terminal 5':[sn,nh,rushNow()?'🚦 Rush hour':''].filter(Boolean).join(' · ')||'Stockholm'}
+    whereT-=dt;if(whereT<0){whereT=0.6;const sn=streetName();const nh=S.loc?D[S.loc].name:(S.nearHub?'near '+D[S.nearHub].name:'');$('where').textContent=S.flags&&S.flags.arlanda?'Arlanda Airport · Terminal 5':[sn,nh,rushNow()?'🚦 Rush hour':''].filter(Boolean).join(' · ')||'Stockholm'}
   }
   // ---------- where you are, for the save (M7), and putting you back there after a reload ----------
   function placeState(){if(CS.mode)csFlush(false);// station and train time goes into the save (M19)
-    if(CS.mode==='ride'&&JR&&JR.d0){const d0={};for(const k in JR.d0){const v=JR.d0[k];if(v===null||typeof v!=='object')d0[k]=v}return {kind:'train',d0,si:JR.si,phase:JR.phase==='dwell'?'dwell':'run'}}
     if(CS.mode==='station'){const p=av.position;return {kind:'station',x:p.x,y:p.y,z:p.z,yaw:av.rotation.y}}
     if(IN.on&&IN.kind==='home')return {kind:'interior',ik:'home'};
     if(IN.on&&IN.kind!=='arlanda'&&IN.p&&Number.isInteger(IN.p.i))return {kind:'interior',ik:IN.kind,poi:IN.p.i,name:IN.p.name};
@@ -5944,16 +5689,11 @@ const POSTERS_CITY=[['#f2b705','#1b1b1b','KANELBULLE','Färskt varje morgon','Ba
     if(pl.kind==='interior'){if(pl.ik==='home'){if(S.home!=='none')enterInterior('home',null,{});else miss();return}
       const p=Number.isInteger(pl.poi)?POIS[pl.poi]:null;if(p&&p.name===pl.name&&kindFor(p)===pl.ik)enterInterior(pl.ik,p,{});else miss();return}
     if(pl.kind==='station'||pl.kind==='train'){csDoorsWorld();csEnter(CS_DOORS[0],()=>{
-      if(pl.kind==='train'){if(!jrResume(pl))csLine('Back in Stockholm Central: the train you were on could not be found',6);return}
+      if(pl.kind==='train'||(Number.isFinite(pl.y)&&pl.y<-20)){csPlace(PX,-6,-8,Math.PI);csLine('Back in the SL hall at Stockholm Central: the pendeltåg platform and the trains are no longer in the game',7);return}
       if([pl.x,pl.y,pl.z].every(Number.isFinite)&&csWhere(pl.x,pl.z,pl.y,null))csPlace(pl.x,pl.y,pl.z,Number.isFinite(pl.yaw)?pl.yaw:0);else csLine('Back in Stockholm Central, at the main entrance',5)});return}
     miss()}
-  // the same train: at the stop it was standing at, or arriving at the next one
-  function jrResume(pl){const d=pl.d0;if(!d||(d.k!=='S'&&d.k!=='N')||!(pRoutes()[d.ref+d.k]||pRoutes()['41'+d.k]))return false;
-    jrStart(d,(d.k==='S'?1:-1)*DOORS[DOORS.length>>1],()=>{const n=JR.stops.length,t=Math.min(n-1,Math.max(0,(pl.phase==='dwell'?pl.si:pl.si+1)|0));
-      if(t===0)JR.depAt=Math.max(JR.depAt,csClk()+1);else{JR.si=t-1;JR.d=JR.stops[t].d+HALF*CM;JR.v=0;JR.doors=0;jrArrive()}
-      csLine(`Back on pendeltåg ${d.ref} to ${d.to} · ${JR.stops[JR.si].disp}`,6)});return true}
   tick();
-  const API={startLesson,inLesson:()=>!!COACH.mode,inJourney:()=>!!(CS&&CS.mode==='ride'),lookAtFlight,placeAvatar,landAt:info=>{if(IN.on)exitInterior(true);playLanding(info,()=>enterInterior('arlanda',{name:'Stockholm Arlanda Airport · Terminal 5 · Arrivals'},{}))},openGate:k=>{const gt=IN.gates&&IN.gates[k];if(!gt)return;IN.col=IN.col.filter(c=>!gt.c.includes(c));gt.m.forEach(m=>m.visible=false)},leaveAirportBy:(mode,dst,cb)=>{exitInterior(true);arriveBy(mode,dst,cb)},enterAirport:()=>{if(IN.on)exitInterior(true);enterInterior('arlanda',{name:'Stockholm Arlanda Airport · Terminal 5 · Arrivals'},{})},leaveAirport:(x,z)=>{exitInterior(true);const f=freeSpot(x,z)||[x,z];placeAvatar(f[0],f[1],true)},stationPos:k=>{const ll=k==='cityterminal'?[59.3318,18.0560]:[59.3303,18.0581];const [x,z]=P(ll[0],ll[1]);const f=freeSpot(x,z)||[x,z];return {x:f[0],z:f[1]}},avPos:()=>({x:av.position.x,z:av.position.z}),avSet:(x,z)=>{av.position.x=x;av.position.z=z},apVehSim:(n)=>{const out={bad:[],moved:0,lanes:0};const x0=AP.veh.map(v=>v.g.position.x);for(let k=0;k<n;k++){apVehTick(0.1);const by={};for(const v of AP.veh){if(v.mode==='gone')continue;(by[v.g.position.z.toFixed(3)]=by[v.g.position.z.toFixed(3)]||[]).push(v)}out.lanes=Math.max(out.lanes,Object.keys(by).length);for(const r of Object.values(by)){r.sort((a,b)=>a.g.position.x-b.g.position.x);for(let i=1;i<r.length;i++){const a=r[i-1],b=r[i];if(b.g.position.x-a.g.position.x<(a.g.userData.len+b.g.userData.len)/2-0.002)out.bad.push([k,a.lane,a.g.position.x,b.g.position.x])}}}out.moved=AP.veh.filter((v,i)=>Math.abs(v.g.position.x-x0[i])>0.01).length;out.big=AP.veh.some(v=>v.g.userData.len>0.3);return out},apDrawn:()=>AP.drawN||0,camAt:()=>[camera.position.x,camera.position.y,camera.position.z],apRacks:()=>Object.fromEntries(Object.entries(AP.racks||{}).map(([k,v])=>[k,v.length])),apTrolleyAt:rx=>{apTrolleyToggle(rx);return !!AP.trolley},apSpawnPair:()=>{const o=AP.veh.filter(v=>v.lane==='o'),r=o.slice(0,2);for(const v of o){v.mode='gone';v.t=r.includes(v)?0:99;v.g.position.x=-v.dir*(HW+1.5)}apVehTick(0.1);const live=r.filter(v=>v.mode!=='gone');return {live:live.length,gap:live.length===2?Math.abs(live[0].g.position.x-live[1].g.position.x)-(live[0].g.userData.len+live[1].g.userData.len)/2:null}},apVeh:()=>AP.veh.map(v=>({x:v.g.position.x,z:v.g.position.z,len:v.g.userData.len,lane:v.lane,mode:v.mode,stall:v.stall,h:v.g.userData.len>0.3?1:0})),lieDown,hideAv:h=>{avHidden=h;av.visible=!h},emergency,leaveScene,isDriving:()=>DR.on,busLinesAt,transitLinesAt,busRide,hospitalNear:(x,z)=>{const L=[['Karolinska Universitetssjukhuset Solna',59.3488,18.0307],['Södersjukhuset',59.3106,18.0521],['S:t Görans sjukhus',59.3376,18.0221],['Danderyds sjukhus',59.3919,18.0412]].map(([n,a,b])=>{const [hx,hz]=P(a,b);const f=freeSpot(hx,hz)||[hx,hz];return {name:n,x:f[0],z:f[1]}});return L.sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0]},setCoat,walkPath,ride,emote,refresh,season:()=>{lastSeason=''},snapTime,aurora:()=>{auroraT=1.2},route,streetName,isMoving:()=>inputVec().mag>0.08,setLook:n=>setLook(n),applyOutfit,setHome,syncCar,startDrive,stopDrive,nearPlaces,kindFor,poi:i=>POIS[i],
+  const API={startLesson,inLesson:()=>!!COACH.mode,lookAtFlight,placeAvatar,landAt:info=>{if(IN.on)exitInterior(true);playLanding(info,()=>enterInterior('arlanda',{name:'Stockholm Arlanda Airport · Terminal 5 · Arrivals'},{}))},openGate:k=>{const gt=IN.gates&&IN.gates[k];if(!gt)return;IN.col=IN.col.filter(c=>!gt.c.includes(c));gt.m.forEach(m=>m.visible=false)},leaveAirportBy:(mode,dst,cb)=>{exitInterior(true);arriveBy(mode,dst,cb)},enterAirport:()=>{if(IN.on)exitInterior(true);enterInterior('arlanda',{name:'Stockholm Arlanda Airport · Terminal 5 · Arrivals'},{})},leaveAirport:(x,z)=>{exitInterior(true);const f=freeSpot(x,z)||[x,z];placeAvatar(f[0],f[1],true)},stationPos:k=>{const ll=k==='cityterminal'?[59.3318,18.0560]:[59.3303,18.0581];const [x,z]=P(ll[0],ll[1]);const f=freeSpot(x,z)||[x,z];return {x:f[0],z:f[1]}},avPos:()=>({x:av.position.x,z:av.position.z}),avSet:(x,z)=>{av.position.x=x;av.position.z=z},apVehSim:(n)=>{const out={bad:[],moved:0,lanes:0};const x0=AP.veh.map(v=>v.g.position.x);for(let k=0;k<n;k++){apVehTick(0.1);const by={};for(const v of AP.veh){if(v.mode==='gone')continue;(by[v.g.position.z.toFixed(3)]=by[v.g.position.z.toFixed(3)]||[]).push(v)}out.lanes=Math.max(out.lanes,Object.keys(by).length);for(const r of Object.values(by)){r.sort((a,b)=>a.g.position.x-b.g.position.x);for(let i=1;i<r.length;i++){const a=r[i-1],b=r[i];if(b.g.position.x-a.g.position.x<(a.g.userData.len+b.g.userData.len)/2-0.002)out.bad.push([k,a.lane,a.g.position.x,b.g.position.x])}}}out.moved=AP.veh.filter((v,i)=>Math.abs(v.g.position.x-x0[i])>0.01).length;out.big=AP.veh.some(v=>v.g.userData.len>0.3);return out},apDrawn:()=>AP.drawN||0,camAt:()=>[camera.position.x,camera.position.y,camera.position.z],apRacks:()=>Object.fromEntries(Object.entries(AP.racks||{}).map(([k,v])=>[k,v.length])),apTrolleyAt:rx=>{apTrolleyToggle(rx);return !!AP.trolley},apSpawnPair:()=>{const o=AP.veh.filter(v=>v.lane==='o'),r=o.slice(0,2);for(const v of o){v.mode='gone';v.t=r.includes(v)?0:99;v.g.position.x=-v.dir*(HW+1.5)}apVehTick(0.1);const live=r.filter(v=>v.mode!=='gone');return {live:live.length,gap:live.length===2?Math.abs(live[0].g.position.x-live[1].g.position.x)-(live[0].g.userData.len+live[1].g.userData.len)/2:null}},apVeh:()=>AP.veh.map(v=>({x:v.g.position.x,z:v.g.position.z,len:v.g.userData.len,lane:v.lane,mode:v.mode,stall:v.stall,h:v.g.userData.len>0.3?1:0})),lieDown,hideAv:h=>{avHidden=h;av.visible=!h},emergency,leaveScene,isDriving:()=>DR.on,busLinesAt,transitLinesAt,busRide,hospitalNear:(x,z)=>{const L=[['Karolinska Universitetssjukhuset Solna',59.3488,18.0307],['Södersjukhuset',59.3106,18.0521],['S:t Görans sjukhus',59.3376,18.0221],['Danderyds sjukhus',59.3919,18.0412]].map(([n,a,b])=>{const [hx,hz]=P(a,b);const f=freeSpot(hx,hz)||[hx,hz];return {name:n,x:f[0],z:f[1]}});return L.sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0]},setCoat,walkPath,ride,emote,refresh,season:()=>{lastSeason=''},snapTime,aurora:()=>{auroraT=1.2},route,streetName,isMoving:()=>inputVec().mag>0.08,setLook:n=>setLook(n),applyOutfit,setHome,syncCar,startDrive,stopDrive,nearPlaces,kindFor,poi:i=>POIS[i],
     enterPlace:(p,o)=>{const k=kindFor(p);if(!k){showPoi(p);return}if(k==='club'&&!(S.hour>=21.5||S.hour<2)){toast('The club opens late in the evening');return}if(k==='club'&&!S.flags['club'+S.day]){if(S.money<200){toast('Entry is 200 kr');return}S.money-=200;S.flags['club'+S.day]=1;log('Paid 200 kr entry at '+p.name+'.');render()}enterInterior(k,p,o)},
     enterHome:()=>enterInterior('home',null,{}),showCrowd,exitInterior,setQueue:n=>{IN.queue=n},inside:()=>IN.on,driving:()=>DR.on,
     centralEntrance:()=>{csDoorsWorld();return CS_DOORS[0].w},inStation:()=>CS.mode,leaveStation:csForceOut,placeState,restorePlace};

@@ -38,9 +38,8 @@ def chrome_path():
 # published game are never changed. A name that no longer exists makes buildWorld throw, and the tests fail
 # at boot with a ReferenceError naming it.
 HOOK_NAMES = ['incomingCall', 'showTitle', 'render', 'isOpen', 'openDay', 'csEnter', 'CS_DOORS', 'ptNext', 'csClk', 'csLine', 'promptSet', 'PRM',
-              'jrStart', 'jrSit', 'jrStand', 'jrCam', 'jrArm', 'jrBlockers', 'jrAlight', 'jrSkipNext', 'jrSkipStop',
-              'bColor', 'CITY', 'icam', 'av', 'camera', 'controls', 'scene', 'ring', 'IW', 'IH', 'HALF', 'CARM', 'zcOf', 'DOORZ', 'JRC']
-HOOK_LIVE = ['CS', 'JR', 'JRS', 'avHidden']  # reassigned during play, so read through getters
+              'bColor', 'CITY', 'av', 'camera', 'controls', 'scene', 'ring']
+HOOK_LIVE = ['CS', 'avHidden']  # reassigned during play, so read through getters
 # The rules layer for tests/test_save_safety.py. Names missing from an older index.html read as null, so the
 # negative control (SL_INDEX_HTML=<baseline>) still boots and the tests fail on behaviour, not on the hook.
 SAVE_HOOK = ("window.__TS={get S(){return S},get busy(){return busy},set busy(v){busy=v},COACH,save,deported,sentence,crimeDaily,"
@@ -192,11 +191,4 @@ def overlap(a, b):
 def enter_station(page):
     page.evaluate("() => __T.csEnter(__T.CS_DOORS[0])")
     assert wait_for(page, "() => __T.CS.mode === 'station'", 90), 'did not enter Stockholm Central'
-    time.sleep(2)
-
-
-def board_train(page):
-    """Board the next pendeltåg from Stockholm City (as if you had walked onto it)."""
-    page.evaluate("() => { const d = __T.ptNext('S', __T.csClk(), 1)[0]; __T.jrStart(d, 10) }")
-    assert wait_for(page, "() => __T.CS.mode === 'ride' && !!__T.JR && !!__T.JRS && __T.JRS.ppl !== undefined", 120), 'did not board the train'
     time.sleep(2)

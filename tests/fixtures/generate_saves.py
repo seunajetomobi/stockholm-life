@@ -67,9 +67,8 @@ def enter_place(page, place):
     if place == 'station':
         game.enter_station(page)
     elif place == 'train':
-        game.enter_station(page)
-        game.board_train(page)
-        page.evaluate("() => { __T.JR.depAt = Infinity }")
+        raise RuntimeError('the pendeltåg ride is no longer in the game: the stored "train" fixtures are kept as they are '
+                           'and load into the SL hall; they cannot be regenerated')
     elif place == 'interior':
         name = page.evaluate("""() => { const W = window.__TS.W; for (let i = 0; i < 50000; i++) { const p = W.poi(i); if (!p) break;
             if (p.type === 'cafe' && p.name) { W.enterPlace(p); return p.name } } return null }""")

@@ -85,7 +85,7 @@ def stored(page):
 
 
 def wait_for_place(page, place):
-    js = {'station': "() => __T.CS.mode === 'station'", 'train': "() => __T.CS.mode === 'ride' && !!__T.JR",
+    js = {'station': "() => __T.CS.mode === 'station'", 'train': "() => __T.CS.mode === 'station'",  # a train save restores to the SL hall in Stockholm Central (the ride was removed)
           'interior': f"() => {TS}.W.inside()"}.get(place)
     if js:
         assert game.wait_for(page, js, 120), f'the {place} was not restored'

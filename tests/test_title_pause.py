@@ -1,4 +1,4 @@
-"""Nothing in a saved life happens while the title page is open (KNOWN_ISSUES M31). A saved station, train or Arlanda arrival
+"""Nothing in a saved life happens while the title page is open (KNOWN_ISSUES M31). A saved station or Arlanda arrival
 is restored only when the player chooses to carry on. The waits here are fixed on purpose: they show that nothing
 happens during them.
 Run on an older index.html with SL_INDEX_HTML=<file> for the negative control."""
@@ -17,7 +17,7 @@ try {{ if (sessionStorage.getItem('t')) {{ localStorage.setItem('stockholmsliv-t
   localStorage.setItem('stockholmsliv-intro-seen', '1'); window.__stored = localStorage.getItem('{game.SAVE_KEY}') }} }} catch (e) {{}}"""
 KEYS = ['day', 'hour', 'money', 'energy', 'hunger', 'hygiene', 'fun', 'mood', 'social']
 NOW = f"""() => {{ const S = {TS}.S, o = {{}}; for (const k of {json.dumps(KEYS)}) o[k] = S[k];
-  Object.assign(o, {{log: S.log.length, mode: __T.CS.mode, pend: __T.CS.pend || 0, ride: __T.JR ? [__T.JR.si, __T.JR.phase] : null,
+  Object.assign(o, {{log: S.log.length, mode: __T.CS.mode, pend: __T.CS.pend || 0,
     inside: !!{TS}.W.inside(), dialog: !!document.querySelector('#modalRoot .modal'), guide: !!document.getElementById('apguide'),
     said: window.__said.length}}); return o }}"""
 TITLE = "() => { const t = document.getElementById('title'); return !!t && !t.hidden && !!document.getElementById('tPlay') }"
@@ -57,8 +57,8 @@ def nothing_happens(page, seconds):
     assert page.evaluate(TITLE), 'the title page did not stay open'
     assert {k: now[k] for k in KEYS} == {k: want[k] for k in KEYS}, ('the life changed behind the title page', now)
     assert now['log'] == len(want['log']), ('the diary grew behind the title page', page.evaluate(f"() => {TS}.S.log.slice(0, 3)"))
-    assert (now['mode'], now['pend'], now['ride'], now['inside'], now['dialog'], now['guide'], now['said']) == \
-        (None, 0, None, False, False, False, 0), now
+    assert (now['mode'], now['pend'], now['inside'], now['dialog'], now['guide'], now['said']) == \
+        (None, 0, False, False, False, 0), now
     return want
 
 
@@ -76,17 +76,11 @@ def carry_on(page, how):
     assert game.wait_for(page, GONE, 30), 'the title page did not close'
 
 
-def train_save(page, moving=False):
+def station_save(page):
     game.enter_station(page)
-    game.board_train(page)
-    if moving:
-        page.evaluate("() => __T.jrSkipStop()")
-        assert game.wait_for(page, "() => __T.JR.phase === 'run'", 60), 'the train did not leave'
-    else:
-        page.evaluate("() => { __T.JR.depAt = Infinity }")
     page.evaluate(f"() => {TS}.save()")
     s = stored(page)
-    assert s['place']['kind'] == 'train', s.get('place')
+    assert s['place']['kind'] == 'station', s.get('place')
     return s
 
 
@@ -119,48 +113,6 @@ def test_station_save_waits_after_save_and_quit(browser):
         ctx.close()
 
 
-def test_train_save_waits_for_continue(browser):
-    """A save from a moving train: on the old page it arrived, spoke and left again behind the title page."""
-    ctx, page, err = life(browser)
-    try:
-        s = train_save(page, moving=True)
-        ref = s['place']['d0']['ref']
-        to_title(page)
-        want = nothing_happens(page, 25)
-        assert want['place']['kind'] == 'train' and want['place']['phase'] == 'run', want['place']
-        carry_on(page, 'continue')
-        assert game.wait_for(page, "() => __T.CS.mode === 'ride' && !!__T.JR && __T.JR.si === 1", 90), \
-            page.evaluate("() => __T.JR && [__T.CS.mode, __T.JR.si, __T.JR.phase]")
-        assert page.evaluate("() => __T.JR.d0.ref") == ref
-        assert page.evaluate(f"() => {TS}.S.hour") == pytest.approx(want['hour'], abs=0.05)
-        assert err.uncaught == []
-    finally:
-        ctx.close()
-
-
-# the init script's way to hand the next load a train that stands at the last stop on the map
-LAST_STOP = f"""try {{ if (sessionStorage.getItem('last')) {{ sessionStorage.removeItem('last');
-  const s = JSON.parse(localStorage.getItem('{game.SAVE_KEY}')); s.place.si = 99; s.place.phase = 'dwell';
-  window.__stored = JSON.stringify(s); localStorage.setItem('{game.SAVE_KEY}', window.__stored) }} }} catch (e) {{}}"""
-
-
-def test_last_stop_dialog_waits_for_continue(browser):
-    """At the end of the map the train asks you to get off: that dialog must not open over the title page."""
-    ctx, page, err = life(browser)
-    try:
-        train_save(page)
-        ctx.add_init_script(LAST_STOP)
-        page.evaluate("() => sessionStorage.setItem('last', 1)")
-        to_title(page)
-        nothing_happens(page, 15)
-        carry_on(page, 'continue')
-        assert game.wait_for(page, "() => /get off/i.test(document.querySelector('#modalRoot').innerText)", 120), \
-            page.evaluate("() => __T.JR && [__T.CS.mode, __T.JR.si, __T.JR.phase, __T.JR.final]")
-        assert err.uncaught == []
-    finally:
-        ctx.close()
-
-
 ARRIVING = f"""() => {{ const S = {TS}.S; Object.assign(S.flags, {{arlanda: 1, passport: 1, bags: 0, customs: 0}});
   Object.assign(S, {{schengen: true, euFlight: true, lastLeg: 'Copenhagen'}}); {TS}.save() }}"""
 
@@ -181,13 +133,13 @@ def test_arlanda_save_waits_for_continue(browser):
         ctx.close()
 
 
-def test_new_life_from_the_title_page_drops_the_waiting_train(browser):
-    """The life being left keeps its train in the copy made first; the new life never gets on it."""
+def test_new_life_from_the_title_page_drops_the_waiting_station(browser):
+    """The life being left keeps its station place in the copy made first; the new life never goes back in."""
     ctx, page, err = life(browser)
     try:
-        train_save(page)
+        station_save(page)
         to_title(page)
-        time.sleep(5)  # long enough for the old page to have boarded behind the title page
+        time.sleep(5)  # long enough for the old page to have gone into the station behind the title page
         page.click('#tPlay')
         page.click('#cNew')
         page.click('#tYes')
@@ -199,26 +151,26 @@ def test_new_life_from_the_title_page_drops_the_waiting_train(browser):
         assert game.wait_for(page, f"() => document.getElementById('title').hidden && {TS}.S.name === 'New Person'", 30), \
             page.evaluate("() => (document.getElementById('nfErr') || {}).textContent")
         time.sleep(3)
-        assert page.evaluate("() => [__T.CS.mode, !!__T.JR]") == [None, False]
+        assert page.evaluate("() => __T.CS.mode") == None
         assert stored(page)['place']['kind'] == 'street', stored(page)['place']
         kept = page.evaluate("() => Object.keys(localStorage).filter(k => k.includes('-before-replace-'))"
                              ".map(k => JSON.parse(localStorage.getItem(k)).place.kind)")
-        assert kept == ['train'], kept
+        assert kept == ['station'], kept
         assert err.uncaught == []
     finally:
         ctx.close()
 
 
-def test_opening_another_slot_from_the_title_page_keeps_the_train(browser):
+def test_opening_another_slot_from_the_title_page_keeps_the_station(browser):
     ctx, page, err = life(browser)
     try:
-        train_save(page)
+        station_save(page)
         to_title(page)
         time.sleep(5)
         with page.expect_navigation(timeout=90000):
             why = page.evaluate(f"() => {{ const e = {TS}.slotSwitch(2); if (e) setTimeout(() => location.reload(), 0); return e }}")
         assert why is None, why
-        assert stored(page)['place']['kind'] == 'train', stored(page)['place']
+        assert stored(page)['place']['kind'] == 'station', stored(page)['place']
         assert err.uncaught == []
     finally:
         ctx.close()

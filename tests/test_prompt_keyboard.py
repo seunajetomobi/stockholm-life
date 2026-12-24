@@ -4,7 +4,7 @@ Run on an older index.html with SL_INDEX_HTML=<file> to compare. The keyboard do
 passes too: the controls for these tests are deliberately broken copies of the game (see tests/README.md)."""
 import pytest
 import game
-from test_prompt_mouse import FRAMES, SHOWN, offer
+from test_prompt_mouse import FRAMES, SHOWN
 
 pytestmark = [pytest.mark.browser, pytest.mark.hook]
 
@@ -28,23 +28,6 @@ def press(page, key):
 
 # one page per class, closed when its class ends: two pages with the whole city open at once starve each other's frames
 @pytest.fixture(scope='class')
-def train(browser):
-    """One boarding for the seat tests, each using its own seat. The train stays at the platform, so no stop or tunnel exit interrupts a test."""
-    ctx, page, err = game.new_page(browser, 1366, 768, hook=True)
-    game.boot(page)
-    if game.intro_shown(page):
-        game.start_life(page)
-    game.clear_overlays(page)
-    game.enter_station(page)
-    game.board_train(page)
-    game.clear_overlays(page)
-    page.evaluate("() => { __T.JR.depAt = Infinity }")
-    page.evaluate(SPY)
-    yield page, err
-    ctx.close()
-
-
-@pytest.fixture(scope='class')
 def street(browser):
     """One city for the tests on the street, away from the station until the last of them."""
     ctx, page, err = game.new_page(browser, 1366, 768, hook=True)
@@ -56,49 +39,6 @@ def street(browser):
     page.evaluate(SPY)
     yield page, err
     ctx.close()
-
-
-class TestOnTheTrain:
-    @pytest.mark.parametrize('key', ['e', 'Enter', 'y'])
-    def test_sit_yes_with_key(self, train, key):
-        page, err = train
-        offer(page)
-        page.evaluate(RESET)
-        press(page, key)
-        assert game.wait_for(page, f"() => __T.CS.sit === window.__seat && ({CLOSED})()", 10), f'{key} did not seat the player: {page.evaluate(COUNT)}'
-        assert page.evaluate(COUNT) == {'yes': 1, 'no': 0}, f'{key} must answer Yes exactly once'
-        assert game.wait_for(page, "() => document.getElementById('jrSit').textContent.includes('Stand up')", 10), 'the button does not say Stand up'
-        press(page, key)  # the prompt has gone, so the same key must now do nothing
-        page.evaluate(FRAMES, 2)
-        assert page.evaluate(COUNT) == {'yes': 1, 'no': 0}, f'a second {key} answered again'
-        assert page.evaluate(f"() => __T.CS.sit === window.__seat && ({CLOSED})()"), f'a second {key} changed the state'
-        assert err.uncaught == []
-
-
-    @pytest.mark.parametrize('key', ['Escape', 'n'])
-    def test_sit_no_with_key(self, train, key):
-        page, err = train
-        offer(page)
-        page.evaluate(RESET)
-        press(page, key)
-        assert game.wait_for(page, f"({CLOSED})", 10), f'{key} did not close the prompt: {page.evaluate(COUNT)}'
-        assert page.evaluate(COUNT) == {'yes': 0, 'no': 1}, f'{key} must answer No exactly once'
-        page.evaluate(FRAMES, 3)
-        assert page.evaluate(f"() => !__T.CS.sit && ({CLOSED})()"), f'{key} must not seat the player or reopen the prompt'
-        assert page.evaluate(COUNT) == {'yes': 0, 'no': 1}
-        assert err.uncaught == []
-
-
-    def test_get_off_with_key(self, train):
-        """The other prompt the train builds every frame. Last in the train's tests, because it leaves the train."""
-        page, err = train
-        page.evaluate("() => { const T = __T; if (T.CS.sit) T.jrStand(true); for (const s of T.JRS.seats) s.taken = s.taken || 'test'; T.av.position.set(T.JR.doorSide * (T.IW - 0.2), 0, T.zcOf(2) + T.DOORZ) }")
-        assert game.wait_for(page, f"() => ({SHOWN})().startsWith('Get off')", 60), 'no "Get off" prompt'
-        page.evaluate(RESET)
-        press(page, 'e')
-        assert game.wait_for(page, "() => __T.CS.mode !== 'ride'", 60), f'E did not get off the train: {page.evaluate(COUNT)}'
-        assert page.evaluate(COUNT) == {'yes': 1, 'no': 0}, 'E must answer Yes exactly once'
-        assert err.uncaught == []
 
 
 class TestOnTheStreet:

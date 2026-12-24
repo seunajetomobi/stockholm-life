@@ -60,23 +60,6 @@ def test_message_strip(browser, w, h, mobile):
         settle(page)
         strip(page, w, h, mobile, 'station')
 
-        # 2. boarding: the game's own "find a seat" message, with its "Sit down?" prompt open
-        game.board_train(page)
-        assert game.wait_for(page, "() => getComputedStyle(document.getElementById('csLine')).display !== 'none'", 60), 'no boarding message'
-        strip(page, w, h, mobile, 'boarding')
-
-        # 3. a worst case on phones: a three-line prompt under a two-line message
-        # (the game rewrites the train's prompt every frame, so the longer text is set and measured in one JS turn)
-        if mobile and game.wait_for(page, "() => getComputedStyle(document.getElementById('csPrompt')).display !== 'none'", 30):
-            strip(page, w, h, mobile, 'tallprompt', prep="""const s = document.querySelector('#csPrompt small');
-              if (s) s.textContent = 'Take this seat and watch the journey through the window all the way to Södertälje centrum, with a stop at every station';
-              __T.csLine('Pendeltåg 41 to Södertälje centrum · departs 08:01 · find a seat (walk to one) or stay by the doors', 30)""")
-
-        # 4. seated, an arrival message
-        page.evaluate("() => { const s = __T.JRS.seats.find(q => !q.taken && q.k === 2 && q.x === 0.77); __T.jrSit(s); __T.csLine('Stockholms södra · doors open on the right', 30) }")
-        assert game.wait_for(page, "() => !document.getElementById('csPrompt').innerHTML", 30), 'prompt did not close'
-        settle(page)
-        strip(page, w, h, mobile, 'seated')
         assert err.uncaught == []
     finally:
         ctx.close()
@@ -145,7 +128,7 @@ def check(page, cases, state, prompt_open, sizes, prep=None):
         for lines, msg in (('2', TWO_LINES), ('3', THREE_LINES)):
             d = show(page, msg, w, h, prep)
             assert any(n == 'csPrompt' for n, *_ in d['ctl']) == prompt_open, f'{state} {w}x{h}: prompt state wrong'
-            under = [n for n, b, on_top, _ in d['ctl'] if on_top]  # no-room fallback, see test_no_room_fallback
+            under = [n for n, b, on_top, _ in d['ctl'] if on_top]  # no-room fallback,
             cases.append((f'{state} {w}x{h} {lines}-line' + (f' (beneath {under})' if under else ''),
                           [round(v) for v in d['line'] or []], covered(d)))
 
@@ -156,21 +139,11 @@ def report(cases):
     assert not bad, f'{len(bad)} of {len(cases)} layouts cover a control:\n' + '\n'.join(f'{n}: strip {b} covers {v}' for n, b, v in bad)
 
 
-def ride_states(page, cases, sizes, tall_prompt):
-    """Station, boarding with the "Sit down?" prompt open (also made three lines tall), and seated with it closed:
-    three different ride HUDs."""
+def station_states(page, cases, sizes, tall_prompt):
+    """The station HUD (the ride HUDs are gone with the platforms)."""
     game.enter_station(page)
     game.clear_overlays(page)
     check(page, cases, 'station', False, sizes)
-    game.board_train(page)
-    assert game.wait_for(page, "() => !!document.getElementById('csPrompt').innerHTML", 30), 'no "Sit down?" prompt'
-    check(page, cases, 'boarding', True, sizes)
-    if tall_prompt:  # the game rewrites the train's prompt every frame, so the edit is measured in the same JS turn
-        check(page, cases, 'tall-prompt', True, sizes,
-              f"document.querySelector('#csPrompt small').textContent = {TALL_PROMPT!r}")
-    page.evaluate("() => { const s = __T.JRS.seats.find(q => !q.taken && q.k === 2 && q.x === 0.77); __T.jrSit(s) }")
-    assert game.wait_for(page, "() => !document.getElementById('csPrompt').innerHTML", 30), 'prompt did not close'
-    check(page, cases, 'seated', False, sizes)
 
 
 def test_strip_avoids_controls_phone_tablet(browser):
@@ -181,7 +154,7 @@ def test_strip_avoids_controls_phone_tablet(browser):
         if game.intro_shown(page):
             game.start_life(page, mobile=True)
         cases = []
-        ride_states(page, cases, PHONES, True)
+        station_states(page, cases, PHONES, True)
         report(cases)
         assert err.uncaught == []
     finally:
@@ -195,7 +168,7 @@ def test_strip_avoids_controls_desktop(browser):
         if game.intro_shown(page):
             game.start_life(page)
         cases = []
-        ride_states(page, cases, [(1366, 768), (1280, 720), (1920, 1080), (1024, 768)], True)
+        station_states(page, cases, [(1366, 768), (1280, 720), (1920, 1080), (1024, 768)], True)
         report(cases)
         # where nothing is in the way the desktop strip keeps its centred place below the top bar
         d = show(page, TWO_LINES, 1366, 768)
@@ -215,8 +188,8 @@ def test_home_button_768x1024(browser):
             game.start_life(page, mobile=True)
         game.enter_station(page)
         game.clear_overlays(page)
-        game.board_train(page)
-        assert game.wait_for(page, "() => !!document.getElementById('csPrompt').innerHTML", 30), 'no "Sit down?" prompt'
+        page.evaluate("() => __T.av.position.set(50, -6, -6)")  # beside the SL hall's "Go to the pendeltåg platforms?" spot
+        assert game.wait_for(page, "() => !!document.getElementById('csPrompt').innerHTML", 30), 'no prompt'
         game.shot(page, 'm14-768x1024-home')
         game.clear_overlays(page)
         d = page.evaluate(LAYOUT_JS, CONTROLS)
@@ -229,38 +202,13 @@ def test_home_button_768x1024(browser):
         ctx.close()
 
 
-def test_no_room_fallback(browser):
-    """At 640x360 (a phone on its side) a three-line message fits nowhere between the ride HUD, the joystick, Run, the
-    zoom buttons and the dock. The strip then shares space with as little as it can, beneath it: the control stays
-    drawn on top and takes the taps."""
-    ctx, page, err = game.new_page(browser, 640, 360, mobile=True, hook=True)
-    try:
-        game.boot(page)
-        if game.intro_shown(page):
-            game.start_life(page, mobile=True)
-        game.enter_station(page)
-        game.clear_overlays(page)
-        game.board_train(page)
-        assert game.wait_for(page, "() => !!document.getElementById('csPrompt').innerHTML", 30), 'no "Sit down?" prompt'
-        d = show(page, THREE_LINES)
-        game.shot(page, 'm14-640x360-noroom')
-        shared = [(n, [round(v) for v in b], on_top) for n, b, on_top, _ in d['ctl'] if on_top is not None]
-        print('strip', [round(v) for v in d['line']], 'shares space with', shared)
-        assert shared, f'expected no room at 640x360, but strip {d["line"]} is clear'
-        assert all(on_top for *_, on_top in shared), f'a control is under the strip or loses taps: {shared}'
-        assert covered(d) == [], covered(d)
-        assert err.uncaught == []
-    finally:
-        ctx.close()
-
-
 def test_strip_follows_layout_changes(browser):
     """Regression (CI run 41273927661, attempt 1: at 360x640 the strip stayed in its CSS place, y 246-290, over the ride
     HUD, bottom 257). The top bar's height reaches the HUD through --boardH, which a ResizeObserver sets during the
     browser's rendering step, after the game's own frame code; the strip was placed only from that frame code
     (csLine, promptSet, the HUD update every 0.3 s of game time). After a resize the HUD could move down after the
     strip was placed, and the strip stayed in the way until the next placement, seconds later at CI's 1-2 fps.
-    Here the player is seated (no prompt, which would place the strip every frame) and the HUD update is held, so
+    Here no prompt is open (a prompt, which would place the strip every frame) and the HUD update is held, so
     only the layout itself can move the strip."""
     ctx, page, err = game.new_page(browser, 360, 640, mobile=True, hook=True)
     try:
@@ -269,9 +217,6 @@ def test_strip_follows_layout_changes(browser):
             game.start_life(page, mobile=True)
         game.enter_station(page)
         game.clear_overlays(page)
-        game.board_train(page)
-        assert game.wait_for(page, "() => !!document.getElementById('csPrompt').innerHTML", 30), 'no "Sit down?" prompt'
-        page.evaluate("() => { const s = __T.JRS.seats.find(q => !q.taken && q.k === 2 && q.x === 0.77); __T.jrSit(s) }")
         assert game.wait_for(page, "() => !document.getElementById('csPrompt').innerHTML", 30), 'prompt did not close'
         d = show(page, TWO_LINES)
         assert page.evaluate("() => document.getElementById('csLine').style.top") == '' and covered(d) == [], \

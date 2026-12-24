@@ -55,24 +55,8 @@ def test_station_place_and_time_restored(browser):
         ctx.close()
 
 
-def test_train_save_flushes_pending_time(browser):
-    """M19 on a train: time held in CS.pend is in the save, and is not counted twice."""
-    ctx, page, err = life(browser)
-    try:
-        game.enter_station(page)
-        game.board_train(page)
-        page.evaluate("() => { __T.JR.depAt = Infinity }")
-        before, s, pend = page.evaluate(f"() => {{ const h = {TS}.S.hour; __T.CS.pend = 30; {TS}.save(); return [h, ({SAVED})(), __T.CS.pend] }}")
-        assert s['place']['kind'] == 'train', s.get('place')
-        assert s['hour'] == pytest.approx(before + 0.5), 'time held in CS.pend must be in the save on a train (M19)'
-        assert pend == 0
-        assert err.uncaught == []
-    finally:
-        ctx.close()
-
-
 def test_street_save_does_not_include_pending_time(browser):
-    """The control for the two tests above: outside a station or train nothing flushes CS.pend into the save."""
+    """The control for the test above: outside a station nothing flushes CS.pend into the save."""
     ctx, page, err = life(browser)
     try:
         before, s, pend = page.evaluate(f"() => {{ const h = {TS}.S.hour; __T.CS.pend = 30; {TS}.save(); const r = [h, ({SAVED})(), __T.CS.pend]; __T.CS.pend = 0; return r }}")
@@ -83,38 +67,31 @@ def test_street_save_does_not_include_pending_time(browser):
         ctx.close()
 
 
-def test_train_at_the_platform_restored(browser):
+def legacy_place_loads_in_the_sl_hall(browser, patch):
+    """A save made when the pendeltåg platform and the ride existed. The platform is gone, so the game puts the player in the
+    SL hall at Stockholm Central and says so."""
     ctx, page, err = life(browser)
     try:
         game.enter_station(page)
-        game.board_train(page)
-        page.evaluate("() => { __T.JR.depAt = Infinity }")
-        ref = page.evaluate("() => __T.JR.d0.ref")
         s = save(page)
-        assert s['place']['kind'] == 'train' and s['place']['si'] == 0 and s['place']['phase'] == 'dwell', s['place']
+        patch(s['place'])
+        page.evaluate(f"s => localStorage.setItem('{game.SAVE_KEY}', JSON.stringify(s))", s)
         reload(page)
-        assert game.wait_for(page, "() => __T.CS.mode === 'ride' && !!__T.JR && __T.JR.si === 0", 90), 'not back on the train'
-        assert page.evaluate("() => __T.JR.d0.ref") == ref
+        assert game.wait_for(page, "() => __T.CS.mode === 'station'", 90), 'the old save did not return to Stockholm Central'
+        assert game.wait_for(page, "() => /pendeltåg platform and the trains are no longer in the game/.test(document.getElementById('csLine').textContent)", 30), 'no message about the removed platform'
+        y = page.evaluate("() => __T.av.position.y")
+        assert -8 < y < -4, f'the player is not on the SL hall level (y -6): y={y}'
         assert err.uncaught == []
     finally:
         ctx.close()
 
 
-def test_moving_train_restored_at_the_next_stop(browser):
-    ctx, page, err = life(browser)
-    try:
-        game.enter_station(page)
-        game.board_train(page)
-        page.evaluate("() => __T.jrSkipStop()")
-        assert game.wait_for(page, "() => __T.JR.phase === 'run'", 60), 'the train did not leave'
-        s = save(page)
-        assert s['place']['kind'] == 'train' and s['place']['phase'] == 'run' and s['place']['si'] == 0, s['place']
-        reload(page)
-        assert game.wait_for(page, "() => __T.CS.mode === 'ride' && !!__T.JR && __T.JR.si === 1 && __T.JR.phase === 'dwell'", 90), \
-            page.evaluate("() => __T.JR && [__T.CS.mode, __T.JR.si, __T.JR.phase]")
-        assert err.uncaught == []
-    finally:
-        ctx.close()
+def test_old_train_place_loads_in_the_sl_hall(browser):
+    legacy_place_loads_in_the_sl_hall(browser, lambda p: p.update(kind='train', si=0, phase='dwell'))
+
+
+def test_old_platform_place_loads_in_the_sl_hall(browser):
+    legacy_place_loads_in_the_sl_hall(browser, lambda p: p.update(kind='station', y=-30))
 
 
 def test_interior_restored(browser):

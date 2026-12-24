@@ -3849,21 +3849,24 @@ const POSTERS_CITY=[['#f2b705','#1b1b1b','KANELBULLE','Färskt varje morgon','Ba
       if(v.label){const q=v.parts[0].position;v.label.position.set(q.x,v.m==='ferry'?0.22:0.15,q.z);v.label.visible=!hid&&Math.hypot(q.x-fx,q.z-fz)<4.5}}}
   // bus stops with shelters and an ad panel, at the real stop positions
   const STOPB=new Map();if(transitOn&&CITY.t.stops)for(const s of CITY.t.stops){const x=s[0]/100,z=s[1]/100;const k=Math.floor(x/TS)+','+Math.floor(z/TS);let a=STOPB.get(k);if(!a)STOPB.set(k,a=[]);a.push(s)}
-  const shG=new THREE.BoxGeometry(0.075,0.004,0.03);shG.translate(0,0.07,0);const shBackG=new THREE.BoxGeometry(0.075,0.06,0.002);shBackG.translate(0,0.04,-0.014);const shPostG=new THREE.CylinderGeometry(0.0018,0.0018,0.07,5);shPostG.translate(0,0.035,0);
-  const signPlateG=new THREE.PlaneGeometry(0.026,0.026);signPlateG.translate(0,0.11,0.002);[shG,shBackG,shPostG,signPlateG].forEach(g=>SHARED_GEO.add(g));
-  const shGlassMat=new THREE.MeshLambertMaterial({color:0xa9c7d6,transparent:true,opacity:0.45}),shRoofMat=plain(0x30363c);
-  const stopSignMat=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,128,128);g.fillStyle='#1d5ea8';g.fillRect(6,6,116,116);
-    g.fillStyle='#fff';g.fillRect(26,40,76,40);g.fillStyle='#1d5ea8';g.fillRect(32,46,26,14);g.fillRect(64,46,32,14);g.fillStyle='#fff';g.beginPath();g.arc(42,86,9,0,7);g.arc(86,86,9,0,7);g.fill();
+  const shG=(()=>{const N=8,pos=[],idx=[],R=0.044,HA=0.5;for(let i=0;i<=N;i++){const a=-HA+2*HA*i/N,z=R*Math.sin(a),y=R*Math.cos(a)-R*Math.cos(HA);pos.push(-0.0385,y,z,0.0385,y,z)}for(let i=0;i<N;i++){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();g.translate(0,0.068,0.003);return g})();
+  const shBandG=new THREE.BoxGeometry(0.075,0.0016,0.0016);shBandG.translate(0,0.036,-0.0125);const shBenchG=new THREE.BoxGeometry(0.034,0.0025,0.007);shBenchG.translate(-0.006,0.0095,-0.0065);const shBenchLegG=new THREE.BoxGeometry(0.0025,0.0095,0.006);shBenchLegG.translate(0,0.0048,0);const shBackG=new THREE.BoxGeometry(0.075,0.06,0.002);shBackG.translate(0,0.04,-0.014);const shPostG=new THREE.CylinderGeometry(0.0018,0.0018,0.07,5);shPostG.translate(0,0.035,0);
+  const signPlateG=new THREE.PlaneGeometry(0.026,0.026);signPlateG.translate(0,0.11,0.002);[shG,shBackG,shPostG,signPlateG,shBandG,shBenchG,shBenchLegG].forEach(g=>SHARED_GEO.add(g));
+  const shGlassMat=new THREE.MeshLambertMaterial({color:0xa9c7d6,transparent:true,opacity:0.45}),shRoofMat=new THREE.MeshLambertMaterial({color:0x24362f,side:THREE.DoubleSide}),shFrameMat=plain(0x1f3d2e),shBandMat=new THREE.MeshBasicMaterial({color:0xf2c230}),shBenchMat=plain(0xc99a45);
+  const stopSignMat=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#f2f2f0';g.fillRect(0,0,128,128);
+    g.fillStyle='#4f5256';g.fillRect(0,0,128,60);g.fillStyle='#7cd2e6';g.fillRect(10,10,36,36);g.fillStyle='#12343f';g.fillRect(17,16,22,24);g.fillStyle='#7cd2e6';g.fillRect(19,18,18,10);
+    g.fillStyle='#fff';g.beginPath();g.arc(100,30,19,0,7);g.fill();g.fillStyle='#4f5256';g.font='bold 18px sans-serif';g.textAlign='center';g.fillText('SL',100,36);
+    g.fillStyle='#c8202e';g.fillRect(0,60,128,22);g.fillStyle='#16181b';g.fillRect(10,92,28,26);g.fillRect(48,92,70,8);g.fillRect(48,108,50,8);
     const t=new THREE.CanvasTexture(c);return new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide})})();
   function stopsFor(key){const L=STOPB.get(key);if(!L)return null;const grp=new THREE.Group();const M=new THREE.Matrix4(),Qq=new THREE.Quaternion(),V=new THREE.Vector3(),ONE=new THREE.Vector3(1,1,1),UP=new THREE.Vector3(0,1,0);
     const sh=[],poles=[],signs=[],ads=[];
     for(const s of L){const x=s[0]/100,z=s[1]/100;const [dep,seg]=roadDepth(x,z);let ang=0,ox=0,oz=0;
       if(seg){const dx=seg[2]-seg[0],dz=seg[3]-seg[1],LL=Math.hypot(dx,dz)||1;let nx=-dz/LL,nz=dx/LL;if((x-seg[0])*nx+(z-seg[1])*nz<0){nx=-nx;nz=-nz}ang=Math.atan2(-nx,-nz);if(dep>-0.03){ox=nx*(dep+0.03);oz=nz*(dep+0.03)}}
       const px=x+ox,pz=z+oz;poles.push([px,pz,ang]);signs.push([px,pz,ang]);
-      if(s[3]||s[4]==='bus'){const c=Math.cos(ang),sn=Math.sin(ang);const bx=px+c*0.06,bz=pz-sn*0.06;if(!colliding(bx,bz,0.03)){sh.push([bx,bz,ang]);ads.push([bx+c*0.042,bz-sn*0.042,ang+Math.PI/2,hashStr(s[2]||'x')%POSTERS.length])}}}
+      if(s[3]||s[4]==='bus'){const c=Math.cos(ang),sn=Math.sin(ang);const bx=px+c*0.06,bz=pz-sn*0.06;if(!colliding(bx,bz,0.03)&&onCarriageway(bx,bz)<=0){sh.push([bx,bz,ang]);ads.push([bx+c*0.042,bz-sn*0.042,ang+Math.PI/2,hashStr(s[2]||'x')%POSTERS.length])}}}
     const inst=(geo,mat,list,y)=>{if(!list.length)return;const im=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((p,i)=>{M.compose(V.set(p[0],y||0.008,p[1]),Qq.setFromAxisAngle(UP,p[2]),ONE);im.setMatrixAt(i,M)});grp.add(im)};
-    inst(fPoleG,fPoleMat,poles);inst(signPlateG,stopSignMat,signs);inst(shG,shRoofMat,sh);inst(shBackG,shGlassMat,sh);
-    const sp=[];sh.forEach(p=>{const c=Math.cos(p[2]),s=Math.sin(p[2]);[[-0.035,-0.012],[0.035,-0.012]].forEach(([u,w])=>sp.push([p[0]+c*u+s*w,p[1]-s*u+c*w,p[2]]))});inst(shPostG,shRoofMat,sp);
+    inst(fPoleG,fPoleMat,poles);inst(signPlateG,stopSignMat,signs);inst(shG,shRoofMat,sh);inst(shBackG,shGlassMat,sh);inst(shBandG,shBandMat,sh);inst(shBenchG,shBenchMat,sh);
+    const sp=[];sh.forEach(p=>{const c=Math.cos(p[2]),s=Math.sin(p[2]);[[-0.035,-0.012],[0.035,-0.012]].forEach(([u,w])=>sp.push([p[0]+c*u+s*w,p[1]-s*u+c*w,p[2]]))});inst(shPostG,shFrameMat,sp);
     for(let k=0;k<POSTERS.length;k++){const pk=ads.filter(a=>a[3]===k);inst(panelFrameG,frameMat,pk);inst(panelG,panelMats[k],pk)}
     return grp}
   // ---------- helicopters (ambulance between the emergency hospitals, police over the city) and planes at Bromma ----------

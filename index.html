@@ -4636,7 +4636,7 @@ const POSTERS_CITY=[['#f2b705','#1b1b1b','KANELBULLE','Färskt varje morgon','Ba
     CITY.m.aero.forEach(([kind,name,closed,flat])=>{const pts=pairs(flat);if(closed&&pts.length>=3&&kind!=='aerodrome'){try{polyMesh([pts],0.0075,kind==='runway'?rwMat:apMat)}catch(e){}}
       else if(!closed&&(kind==='runway'||kind==='taxiway'))for(let i=1;i<pts.length;i++)scene.add(strip(pts[i-1],pts[i],kind==='runway'?0.9:0.35,0.0075,kind==='runway'?rwMat:twMat))});
   }
-  // ---------- surface stations: platform, canopy and the station sign, wherever a line stops above ground ----------
+  // ---------- surface stations: the station sign (the platform slab and canopy were removed 2026-12-24), wherever a line stops above ground ----------
   const PLATS=[];
   function buildPlatforms(){if(!transitOn)return 0;const seen=[],con=[],roofs=[],M=new THREE.Matrix4(),Q=new THREE.Quaternion(),UP=new THREE.Vector3(0,1,0),ONE=new THREE.Vector3(1,1,1),V=new THREE.Vector3();
     // every surface track as points in a 0.1-unit grid, to find whether another track runs where a platform would go
@@ -4650,10 +4650,7 @@ const POSTERS_CITY=[['#f2b705','#1b1b1b','KANELBULLE','Färskt varje morgon','Ba
         // the side with no other track and no building
         let side=0,best=-1e9;for(const sd of [1,-1]){const px=q.x-uz*off*sd,pz=q.z+ux*off*sd;let sc=0;if(railNear(px,pz))sc-=5;if(colliding(px,pz,0.02))sc-=3;if(nearRoad(px,pz,0)&&!tram)sc-=2;if(sc>best){best=sc;side=sd}}
         const px=q.x-uz*off*side,pz=q.z+ux*off*side;PLATS.push([px,pz]);const yaw=Math.atan2(ux,uz);Q.setFromAxisAngle(UP,yaw);const h=tram?0.006:0.016;
-        const pl=new THREE.BoxGeometry(wid,h,len);M.compose(V.set(px,h/2+0.004,pz),Q,ONE);pl.applyMatrix4(M);con.push(pl);
-        const edge=new THREE.BoxGeometry(0.004,0.0012,len);M.compose(V.set(px+uz*(wid/2-0.003)*side,h+0.0046,pz-ux*(wid/2-0.003)*side),Q,ONE);edge.applyMatrix4(M);roofs.push([edge,0xf2c14e]);
-        const cl=Math.min(len*0.55,0.5);const rf=new THREE.BoxGeometry(wid*0.9,0.004,cl);M.compose(V.set(px,h+0.07,pz),Q,ONE);rf.applyMatrix4(M);roofs.push([rf,0x3c4248]);
-        for(const t of [-cl/2+0.03,cl/2-0.03]){const post=new THREE.BoxGeometry(0.003,0.068,0.003);M.compose(V.set(px+ux*t,h+0.036,pz+uz*t),Q,ONE);post.applyMatrix4(M);roofs.push([post,0x5f666d])}
+        // platform slab, yellow edge line, canopy and posts removed (owner, 2026-12-24); only the station name sign and PLATS positions remain
         const kind=R.m==='subway'?'T':R.m==='tram'?'S':R.look&&/Roslag|Saltsj|Tvär|Lidingö|Nockeby/.test(R.look.kind)?'L':'J';
         const sp=textSprite(st[2]||'',{fs:30,icon:kind,iconBg:kind==='T'?'#0089CA':kind==='J'?'#EC619F':kind==='S'?'#878787':(R.r.col||'#A05EA6'),bg:'rgba(255,255,255,.96)',fg:'#18212B',scale:0.00034});sp.position.set(px,h+0.1,pz);scene.add(sp);made++}}
     const U=THREE.BufferGeometryUtils;if(con.length){const m=new THREE.Mesh(U.mergeBufferGeometries(con),plain(0xb9b6ae));m.receiveShadow=m.castShadow=true;scene.add(m)}

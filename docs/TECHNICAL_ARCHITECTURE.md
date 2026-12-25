@@ -9,7 +9,7 @@ How Stockholm Life is built today, its known weaknesses, and the target architec
 | Item | Value |
 | --- | --- |
 | Language | Plain JavaScript (ES2020+), HTML and CSS; no build step, no `package.json` |
-| Rendering | three.js **r128** from cdnjs and jsdelivr, with the `examples/js` add-ons OrbitControls, GLTFLoader, SkeletonUtils, BufferGeometryUtils, SimplifyModifier |
+| Rendering | three.js **r168** from jsdelivr (ES modules, import map), with the `examples/jsm` add-ons OrbitControls, GLTFLoader, SkeletonUtils, BufferGeometryUtils, SimplifyModifier |
 | Hosting | Cloudflare Workers static assets at https://stockholmsliv.app/ (also www.stockholmsliv.app), built from the `live` branch; GitHub Pages was switched off on 2026-11-22 (see §4) |
 | Backend | One optional Cloudflare Worker (`tools/flights-worker.js`) relaying flights, news feeds and Swedavia wait times |
 | External services | Open-Meteo, SL Transport, adsbdb.com, Sveriges Radio, frankfurter.dev, the relay |
@@ -73,7 +73,7 @@ One IIFE with 609 named functions. Approximate layers in file order:
 6. **Simulation driven by the render loop** (M2, M7).
 7. **Start-up cost and phone GPU cost**, never measured on real devices (M7).
 8. **Data pipeline not reproducible** for the main data files; models stored as base64 (M7).
-9. **Old dependency:** three.js r128 with `examples/js` add-ons, loaded without Subresource Integrity.
+9. **Dependency:** three.js r168 with `examples/jsm` add-ons, loaded without Subresource Integrity.
 
 ## 3. Target architecture
 
@@ -138,6 +138,7 @@ State changes as recordable actions, seeded randomness and the explicit clock ma
 | Date | Decision |
 | --- | --- |
 | 2026-10-31 | Keep three.js r128 and no-build static hosting for now |
+| 2026-12-25 | Upgrade three.js to r168 (owner decision), so the depot's platform and train code can be used by the travel-portal slices; no build step, look kept (colour management off, linear output, light intensities x pi) |
 | 2026-10-31 | Publish via GitHub Actions with a manual, approval-gated deployment of an exact commit |
 | 2026-10-31 | Evolve the existing code; no rewrite |
 | 2026-11-01 | Foundations (M1 save/state, M2 time) before new gameplay |

@@ -1,6 +1,6 @@
 # Stockholm Life — shared instructions for AI coding agents
 
-Stockholm Life is a browser game: `index.html` holds CSS, HTML and the game script (three.js r128 from CDN); code moved out of it lives in `src/` as classic scripts loaded before the game script ([`docs/MODULES.md`](docs/MODULES.md)).
+Stockholm Life is a browser game: `index.html` holds CSS, HTML and the game script (three.js r168 from CDN as ES modules, exposed to the classic game script as `window.THREE`); code moved out of it lives in `src/` as classic scripts loaded before the game script ([`docs/MODULES.md`](docs/MODULES.md)).
 Run with `./start.sh` and open http://localhost:8000. There is no build step and no package.json. How to run the tests: [`tests/README.md`](tests/README.md).
 
 These instructions apply to every agent working in this repository. Agent-specific notes live in that agent's own file (for Claude Code, `CLAUDE.md`, which imports this file).

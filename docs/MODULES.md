@@ -131,7 +131,7 @@ The Deploy workflow (`.github/workflows/deploy.yml`, step "Collect the game file
 ### 4.1 Start-up sequence (observed)
 
 1. **HTML parse.** The CSS and the markup are read, and the loading screen is visible.
-2. **three.js r128 and its add-ons**, classic scripts from cdnjs and jsdelivr.
+2. **three.js r168 and its add-ons**, ES modules from jsdelivr through an import map. A small module script sets `window.THREE` (the library plus OrbitControls, GLTFLoader, SkeletonUtils, BufferGeometryUtils, SimplifyModifier) and resolves `window.threeReady`; the game script is wrapped in `window.threeReady.then(...)`, so it still runs as a classic script. It keeps the r128 look: colour management off, linear output, light intensities times pi (r155 dropped the factor), point lights with decay 1.
 3. **The `src/` modules**, in order. Today: `geography.js`, `util/format.js`, `rules/sun.js`, `city-data.js`, then `tables.js`; `rules/clock.js` (M2 stage 2) follows `rules/sun.js` in the load order.
 4. **The game script, top level.** The constants and tables are defined, plus about 600 functions. Five core functions are wrapped by later reassignments, so their behaviour depends on file order: `log` and `addBill`, `spendTime` and `sleep` in the phone section, and `newGame` in the origins section. No geography name is used at this stage outside a function.
 5. **`start()`**, called directly, or through `window.claude.hot` when that is present:

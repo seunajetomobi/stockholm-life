@@ -10,7 +10,7 @@ Where each milestone stands, with evidence: [PROJECT_STATUS.md](PROJECT_STATUS.m
 2. **One complete slice before breadth.** The first-week slice (M4) must work end to end before systems are expanded city-wide.
 3. **Move before you change.** Moving code into modules (M3) happens in separate pull requests from behaviour changes, each guarded by the test suite.
 4. **Every milestone ships through the pipeline.** Pull request with the required checks (`tests-syntax`, `tests-browser`), review, merge, then a manual, approved deployment. Merging never publishes.
-5. **Keep three.js r128 and no-build static hosting** until a later, explicit decision.
+5. **three.js r168 (upgraded from r128, owner decision 2026-12-25) and no-build static hosting** until a later, explicit decision.
 6. **Measure before optimising,** and build Stockholm district by district, each with meaningful activities and interiors.
 7. **Multiplayer waits** until the single-player game is stable and engaging; M8 only prepares the architecture.
 

@@ -28,7 +28,7 @@ Which commit is on `main`, which is live, and what is merged but not deployed: [
 | M8 | Five core functions are reassigned later in the file (`newGame`, `sleep`, `spendTime`, `addBill`, `log`), so behaviour depends on script order | [C] | Explicit hooks (M3) |
 | M9 | 36 empty `catch(e){}` blocks hide real errors | [C] | Log errors at least (M3) |
 | M10 | The main data files (`b`, `r`, `m`, `t`, models) have no generator in the repository | [C] | Commit the pipeline (M7) |
-| M11 | three.js r128 via CDN without Subresource Integrity; first load needs cdnjs, jsdelivr and Google Fonts | [C] | SRI or vendored files |
+| M11 | three.js r168 via CDN (jsdelivr, import map) without Subresource Integrity; first load needs jsdelivr and Google Fonts | [C] | SRI or vendored files |
 | M12 | Vision gaps: no mission system, no NPC schedules or memory, work is a menu action, interiors are generic and POI-only, no home ownership, time stops when you stand still | [C] | Roadmap M2, M4–M6 |
 | M13 | The flights relay's CORS allows only GitHub Pages, `stockholmsliv.app`, `www.stockholmsliv.app`, `localhost:8000` and `127.0.0.1:8000` (the new domain takes effect only after the owner redeploys the Worker) | [L][C] | Document, or allow a configurable list |
 | M15 | **The pendeltåg camera (PR #3) and the message-strip fixes (PR #3, PR #4, PR #6) are merged but not deployed** ([PROJECT_STATUS.md](PROJECT_STATUS.md)). A manual desktop session took place on 2026-11-02. Seated frame rate has been measured on one laptop (M18). Remaining manual desktop checks and physical-device checks have not yet been completed. No physical iPhone, Android or tablet test has run | [L] | Real-device checklist (TEST_PLAN.md §4), then deploy `main` (M0) |

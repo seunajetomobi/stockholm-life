@@ -708,12 +708,22 @@ body.ringing-on .dock [data-tab="phone"] svg,body.ringing-on .dock [data-tab="ph
 <div id="modalRoot"></div>
 <div id="saveStatus" role="status" hidden></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/BufferGeometryUtils.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/modifiers/SimplifyModifier.js"></script>
+<!-- three.js r168 (ES modules from jsdelivr). The game script below is classic; it waits for window.threeReady, and window.THREE
+     carries the add-ons (OrbitControls, GLTFLoader, SkeletonUtils, BufferGeometryUtils, SimplifyModifier) like the old r128 builds did. -->
+<script>window.threeReady=new Promise(function(r){window.__threeDone=r})</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"}}</script>
+<script type="module">
+try{
+  const [T,oc,gl,su,bg,sm]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js'),import('three/addons/loaders/GLTFLoader.js'),import('three/addons/utils/SkeletonUtils.js'),import('three/addons/utils/BufferGeometryUtils.js'),import('three/addons/modifiers/SimplifyModifier.js')]);
+  // keep the r128 look: no colour-space conversion, linear output, and light intensities as r128 read them (r155+ dropped the factor of pi)
+  T.ColorManagement.enabled=false;
+  Object.defineProperty(T.Light.prototype,'intensity',{get(){return this._i*Math.PI},set(v){this._i=v},configurable:true});
+  class PointLight extends T.PointLight{constructor(c,i,d,decay=1){super(c,i,d,decay)}}
+  class WebGLRenderer extends T.WebGLRenderer{constructor(o){super(o);this.outputColorSpace=T.LinearSRGBColorSpace}}
+  window.THREE=Object.assign({},T,{PointLight,WebGLRenderer,OrbitControls:oc.OrbitControls,GLTFLoader:gl.GLTFLoader,SkeletonUtils:su,BufferGeometryUtils:Object.assign({},bg,{mergeBufferGeometries:bg.mergeGeometries}),SimplifyModifier:sm.SimplifyModifier});
+}catch(e){console.error('three.js failed to load',e)}
+window.__threeDone();
+</script>
 <script src="src/geography.js"></script>
 <script src="src/util/format.js"></script>
 <script src="src/rules/sun.js"></script>
@@ -727,7 +737,7 @@ body.ringing-on .dock [data-tab="phone"] svg,body.ringing-on .dock [data-tab="ph
 <script src="src/city-data.js"></script>
 <script src="src/tables.js"></script>
 <script>
-(function(){
+window.threeReady.then(function(){(function(){
 /* =================== GEOGRAPHY =================== */
 // The projection, districts, stations, lines and route finding live in src/geography.js, loaded before this script.
 // useModule(name, file) returns a module from window.StockholmLife (file: its path under src/, default <name>.js); a module
@@ -4915,7 +4925,7 @@ const POSTERS_CITY=[['#f2b705','#1b1b1b','KANELBULLE','Färskt varje morgon','Ba
   function fixMaterials(root){root.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;if(o.isSkinnedMesh)o.frustumCulled=false;
     // physically based materials are expensive on integrated GPUs: the low-poly models look the same with simple Lambert shading
     const conv=m=>{if(!m||m.userData.fixed)return m;let k=m;if(m.isMeshStandardMaterial||m.isMeshPhysicalMaterial){k=new THREE.MeshLambertMaterial({color:m.color,map:m.map,side:m.side,vertexColors:m.vertexColors,emissive:m.emissive,emissiveMap:m.emissiveMap});k.name=m.name}
-      k.userData.fixed=1;k.alphaTest=0;k.transparent=false;k.opacity=1;if(o.isSkinnedMesh)k.skinning=true;if(k.color&&k.color.convertLinearToSRGB)k.color.convertLinearToSRGB();if(k.map)k.map.encoding=THREE.LinearEncoding;k.needsUpdate=true;return k};
+      k.userData.fixed=1;k.alphaTest=0;k.transparent=false;k.opacity=1;if(o.isSkinnedMesh)k.skinning=true;if(k.color&&k.color.convertLinearToSRGB)k.color.convertLinearToSRGB();if(k.map)k.map.colorSpace=THREE.NoColorSpace;k.needsUpdate=true;return k};
     o.material=Array.isArray(o.material)?o.material.map(conv):conv(o.material)})}
   function makeTemplate(scene,o){fixMaterials(scene);const holder=new THREE.Group();holder.add(scene);scene.rotation.y=o.rotY||0;holder.updateMatrixWorld(true);
     const box=new THREE.Box3().setFromObject(holder),s=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3());let sx,sy,sz;
@@ -6394,7 +6404,7 @@ await Promise.race([TIMESYNC,new Promise(r=>setTimeout(r,3000))]);// a new life 
 }
 window.claude?.hot?.snapshot?.(()=>({S}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-})();
+})()});
 </script>
 </body>
 </html>
